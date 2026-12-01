@@ -18,19 +18,9 @@ from .base_agent import BaseAgent
 
 class MCTSNode:
     """
-    Lớp biểu diễn một nút (Node) trong cây tìm kiếm Monte Carlo (MCTS).
-
-    [GHI CHÚ THIẾT KẾ - QUY ƯỚC GÓC NHÌN NGƯỜI CHƠI (Bài 1.3c)]:
-    - `player_just_moved`: Người chơi vừa thực hiện nước đi `move` để tạo ra nút này.
-    - `wins` (W_i): Tổng phần thưởng tích lũy tính theo góc nhìn của `player_just_moved`.
-      + Thắng = +1.0
-      + Hòa   = +0.5
-      + Thua  = +0.0
-    - Tại sao lưu `wins` theo góc nhìn của `player_just_moved`?
-      Vì ở nút cha (Parent), người đang đến lượt phải chọn nước đi tiếp theo chính là
-      `player_just_moved` của các nút con (Child)! Nhờ vậy, khi nút cha tính công thức UCT
-      cho các nút con, tỉ số (W_i / N_i) chính là tỷ lệ thắng thuận chiều của người chơi tại nút cha,
-      không bao giờ bị ngược dấu giữa X và O!
+    Biểu diễn một nút trong cây tìm kiếm Monte Carlo (MCTS).
+    `wins` lưu tổng thưởng theo góc nhìn của `player_just_moved` (Thắng=1.0, Hòa=0.5, Thua=0.0)
+    để khi nút cha tính UCT cho các nút con, tỷ số W_i / N_i luôn thuận chiều.
     """
 
     def __init__(
@@ -60,17 +50,8 @@ class MCTSNode:
 
     def get_uct_score(self, c: float) -> float:
         """
-        [YÊU CẦU BÀI 1.3b]: Tính chỉ số UCT (Upper Confidence Bound 1 applied to Trees):
-            UCT(i) = (W_i / N_i) + c * sqrt(ln(N_p) / N_i)
-        Trong đó:
-        - W_i (`self.wins`): Tổng phần thưởng của nút con i.
-        - N_i (`self.visits`): Số lượt thăm nút con i.
-        - N_p (`self.parent.visits`): Số lượt thăm nút cha.
-        - c > 0: Hằng số điều khiển cân bằng Khai thác (Exploitation) - Khám phá (Exploration).
-
-        [XỬ LÝ NÚT CHƯA TỪNG THĂM (N_i == 0)]:
-        - Nếu `self.visits == 0`, trả về `float('inf')` (vô cùng lớn) để ưu tiên khám phá tuyệt đối
-          và tuyệt đối không xảy ra lỗi chia cho 0 (ZeroDivisionError).
+        Tính chỉ số UCT: UCT(i) = (W_i / N_i) + c * sqrt(ln(N_p) / N_i).
+        Trả về +inf nếu nút chưa từng được thăm (visits == 0) để tránh chia cho 0.
         """
         if self.visits == 0:
             return float("inf")

@@ -15,17 +15,10 @@ from .base_agent import BaseAgent
 
 class MiniMaxAgent(BaseAgent):
     """
-    Tác nhân sử dụng thuật toán Tìm kiếm Đối kháng MiniMax kết hợp cắt tỉa Alpha-Beta.
-
-    Giải thích các thành phần cốt lõi (Phục vụ Vấn đáp Bài 1.2a):
-    - Nút MAX (is_maximizing = True): Đại diện cho lượt đi của chính tác nhân AI hiện tại,
-      luôn tìm cách CỰC ĐẠI HÓA giá trị hàm đánh giá (chọn nhánh có điểm cao nhất).
-    - Nút MIN (is_maximizing = False): Đại diện cho lượt đi của đối thủ, giả định đối thủ chơi tối ưu
-      nên sẽ luôn tìm cách CỰC TIỂU HÓA giá trị hàm đánh giá của AI (chọn nhánh có điểm thấp nhất).
-    - Điều kiện kết thúc đệ quy (Terminal Conditions):
-      (1) Ván cờ kết thúc (có người tạo được >= 5 quân liên tiếp hoặc bàn cờ đầy hòa), HOẶC
-      (2) Đạt đến độ sâu giới hạn (depth == 0).
-    - Hàm đánh giá trạng thái: Evaluator.evaluate_board(board, maximizing_player).
+    Tác nhân tìm kiếm đối kháng sử dụng MiniMax kết hợp cắt tỉa Alpha-Beta.
+    - Nút MAX (is_maximizing=True): cực đại hóa điểm đánh giá trạng thái.
+    - Nút MIN (is_maximizing=False): cực tiểu hóa điểm đánh giá trạng thái.
+    - Dừng đệ quy khi ván cờ kết thúc hoặc đạt depth == 0.
     """
 
     def __init__(
@@ -177,7 +170,7 @@ class MiniMaxAgent(BaseAgent):
                 if eval_score > max_eval:
                     max_eval = eval_score
 
-                # [GHI CHÚ THIẾT KẾ]: Cơ chế cắt tỉa Beta (Beta Cutoff) tại nút MAX
+                # Cắt tỉa Beta tại nút MAX
                 if self.use_alpha_beta:
                     alpha = max(alpha, eval_score)
                     if beta <= alpha:
@@ -198,7 +191,7 @@ class MiniMaxAgent(BaseAgent):
                 if eval_score < min_eval:
                     min_eval = eval_score
 
-                # [GHI CHÚ THIẾT KẾ]: Cơ chế cắt tỉa Alpha (Alpha Cutoff) tại nút MIN
+                # Cắt tỉa Alpha tại nút MIN
                 if self.use_alpha_beta:
                     beta = min(beta, eval_score)
                     if beta <= alpha:

@@ -6,10 +6,8 @@ Mô tả: Cài đặt bàn cờ Caro 9x9, quản lý luật chơi, kiểm tra đ
 
 from typing import List, Optional, Tuple
 
-# Quy ước hằng số biểu diễn trạng thái ô cờ
-# [GHI CHÚ THIẾT KẾ]: Tại sao dùng 1 và -1 thay vì 1 và 2?
-# Trả lời: Dùng 1 (X) và -1 (O) giúp đổi lượt người chơi cực nhanh chỉ bằng phép đảo dấu (-current_player),
-# đồng thời rất thuận tiện cho hàm đánh giá đối xứng và lan truyền ngược trong MCTS.
+# Quy ước hằng số biểu diễn trạng thái ô cờ:
+# Dùng 1 (X) và -1 (O) để đổi lượt nhanh bằng phép đảo dấu (-current_player).
 EMPTY = 0
 PLAYER_X = 1
 PLAYER_O = -1
@@ -57,12 +55,7 @@ class Board:
         self.winning_line = []
 
     def clone(self) -> "Board":
-        """
-        Tạo bản sao độc lập của bàn cờ.
-        [GHI CHÚ THIẾT KẾ]: Tại sao không dùng copy.deepcopy(self)?
-        Trả lời: copy.deepcopy trong Python rất chậm (tốn nhiều thời gian khi MCTS mô phỏng hàng trăm lượt).
-        Việc copy từng dòng [row[:] for row in self.grid] nhanh hơn gấp ~15 lần.
-        """
+        """Tạo bản sao độc lập của bàn cờ (copy từng hàng nhanh hơn deepcopy)."""
         new_board = Board(self.size, self.win_length)
         new_board.grid = [row[:] for row in self.grid]
         new_board.current_player = self.current_player
@@ -117,11 +110,7 @@ class Board:
 
     def _check_win_at(self, row: int, col: int, player: int) -> bool:
         """
-        [GHI CHÚ THIẾT KẾ]: Kiểm tra thắng thua cục bộ O(1) quanh nước đi vừa đánh (row, col).
-        Tại sao chỉ kiểm tra quanh (row, col) mà không quét toàn bộ bàn cờ 9x9?
-        Trả lời: Vì trước nước đi này ván cờ chưa kết thúc, nên nếu có chuỗi >= 5 quân mới xuất hiện
-        thì chuỗi đó BẮT BUỘC phải đi qua ô (row, col) vừa đánh. Chỉ cần đếm dọc theo 4 hướng
-        qua (row, col), giảm chi phí từ O(N^2) xuống O(1).
+        Kiểm tra thắng thua cục bộ quanh nước đi vừa đánh (row, col) theo 4 trục.
         """
         for dr, dc in DIRECTIONS:
             line = [(row, col)]
@@ -146,9 +135,7 @@ class Board:
         return False
 
     def check_full_board_winner(self) -> Optional[int]:
-        """
-        Quét toàn bộ bàn cờ để xác định người thắng (dùng khi giảng viên tự xếp thế cờ tùy chỉnh).
-        """
+        """Quét toàn bộ bàn cờ để xác định người thắng (dùng khi xếp thế cờ tùy chỉnh)."""
         self.winner = None
         self.winning_line = []
         occupied_count = 0
@@ -180,13 +167,8 @@ class Board:
 
     def get_candidate_moves(self, radius: int = 1) -> List[Tuple[int, int]]:
         """
-        [YÊU CẦU BÀI 1.2b & GHI CHÚ THIẾT KẾ]:
-        Chiến lược giới hạn số nước đi ứng viên để tránh bùng nổ không gian tìm kiếm:
-        - Nếu bàn cờ trống: đánh ngay vào tâm bàn cờ (4, 4).
-        - Nếu đã có quân trên bàn cờ: chỉ xét các ô trống nằm trong bán kính Chebyshev <= radius
-          (mặc định radius = 1 hoặc 2) xung quanh các quân cờ đã đánh.
-        Ý nghĩa: Trong cờ Caro, đánh một quân cô lập ở góc xa không có giá trị tấn công hay phòng thủ.
-        Giới hạn này thu hẹp nhánh tìm kiếm từ ~75 nước xuống chỉ còn 10-20 nước trọng tâm.
+        Lọc nước đi ứng viên trong bán kính Chebyshev <= radius quanh các quân đã đánh.
+        Nếu bàn cờ trống thì trả về ô trung tâm (4, 4).
         """
         if not self.move_history:
             center = self.size // 2
@@ -212,10 +194,7 @@ class Board:
         )
 
     def load_preset_state(self, preset_name: str) -> str:
-        """
-        Tải sẵn một số trạng thái cờ chuẩn phục vụ thực nghiệm cắt tỉa Alpha-Beta
-        và phục vụ giảng viên kiểm tra trực tiếp khi vấn đáp.
-        """
+        """Tải sẵn các trạng thái cờ mẫu phục vụ kiểm thử và thực nghiệm cắt tỉa Alpha-Beta."""
         self.reset()
         presets = {
             "khai_cuoc": {

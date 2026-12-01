@@ -1,7 +1,4 @@
-"""
-Module ui: Cung cấp giao diện đồ họa (Tkinter GUI) và giao diện dòng lệnh (CLI)
-phục vụ chơi cờ, biểu diễn trực quan và kiểm tra trực tiếp bởi giảng viên.
-"""
+"""Module ui: Giao diện đồ họa (Tkinter GUI) và giao diện dòng lệnh (CLI)."""
 
 from .cli import run_cli
 

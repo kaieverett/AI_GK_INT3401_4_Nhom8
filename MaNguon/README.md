@@ -2,8 +2,12 @@
 
 - **Học phần:** Trí tuệ nhân tạo (Năm học 2026 - 2027)
 - **Mã lớp học phần:** INT3401 4
-- **Nhóm thực hiện:** Nhóm 8 (04 thành viên)
-- **Đề tài:** Xây dựng tác nhân chơi cờ Caro 9x9 với thuật toán **MiniMax kết hợp cắt tỉa Alpha-Beta**, **Monte Carlo Tree Search (MCTS) kết hợp UCT**, và **Bài 2 Mở rộng (Hướng A): MCTS kết hợp Heuristic Rollout**.
+- **Nhóm thực hiện:** Nhóm 8
+  - Bùi Thế Trung Kiên (`24020187`)
+  - Nguyễn Hải Anh (`24020015`)
+  - Vũ Thu Huyền (`22025531`)
+  - Kiều Văn Tùng (`22026549`)
+- **Đề tài:** Xây dựng tác nhân chơi cờ Caro 9x9 với thuật toán **MiniMax kết hợp cắt tỉa Alpha-Beta**, **Monte Carlo Tree Search (MCTS) kết hợp UCT**, và mở rộng **MCTS kết hợp Heuristic Rollout**.
 
 ---
 
@@ -24,7 +28,7 @@ Chương trình được viết bằng ngôn ngữ **Python 3** (tương thích 
     ```
 
 ### 1.2. Cài đặt thư viện vẽ đồ thị (Tùy chọn - chỉ cần nếu muốn xuất lại file ảnh PNG)
-- Toàn bộ 5 biểu đồ PNG (300 DPI) và 5 bảng dữ liệu CSV đã được chạy sẵn và lưu trong thư mục `results/`. Nếu giảng viên muốn chạy lại lệnh vẽ biểu đồ từ file CSV/JSON, cài đặt `matplotlib` và `numpy` bằng lệnh:
+- Toàn bộ 5 biểu đồ PNG (300 DPI) và 5 bảng dữ liệu CSV đã được chạy sẵn và lưu trong thư mục `results/`. Nếu muốn vẽ lại biểu đồ từ file CSV/JSON, cài đặt `matplotlib` và `numpy` bằng lệnh:
   ```bash
   pip install -r requirements.txt
   ```
@@ -62,7 +66,7 @@ python main.py --cli
 ## 3. HƯỚNG DẪN CẤU HÌNH THUẬT TOÁN & KIỂM TRA TRẠNG THÁI CỜ
 
 ### 3.1. Cấu hình trực tiếp trên Giao diện Đồ họa (GUI)
-Ngay tại khung điều khiển bên phải của cửa sổ GUI, người dùng/giảng viên có thể thay đổi trực tiếp mà không cần khởi động lại chương trình:
+Ngay tại khung điều khiển bên phải của cửa sổ GUI, có thể thay đổi trực tiếp mà không cần khởi động lại chương trình:
 1. **Chọn thuật toán cho Quân X (Đi trước) và Quân O (Đi sau):**
    - `Người chơi (Human)`
    - `MiniMax + Alpha-Beta (Bài 1.2)`
@@ -75,11 +79,11 @@ Ngay tại khung điều khiển bên phải của cửa sổ GUI, người dùn
    - **Hệ số khám phá UCT (`c`):** Chọn hoặc nhập giá trị bất kỳ (`0.5, 1.0, 1.4, 2.0`, mặc định `c = 1.4`).
    - **Số lượt mô phỏng MCTS (`iter`):** Chọn hoặc nhập số lượt (`100, 300, 500, 800`, mặc định `300`).
    - **Quy tắc chọn nước đi cuối của MCTS:** Mặc định `max_visits (N)` (chọn nút con có số lượt thăm lớn nhất); có thể đổi sang `max_win_rate (W/N)` để kiểm nghiệm sự khác biệt.
-3. **Kiểm tra trạng thái bàn cờ bất kỳ (Dành cho Giảng viên kiểm tra trực tiếp):**
+3. **Kiểm tra trạng thái bàn cờ bất kỳ:**
    - **Tải thế cờ mẫu:** Chọn một trong 4 trạng thái (`khai_cuoc`, `trung_cuoc`, `chan_chuoi_4`, `bay_doi_3_3`) -> bấm **Tải thế cờ** -> bấm **AI Đi 1 Nước (Step)** để xem nước đi AI chọn và bảng thống kê chi tiết.
    - **Xếp thế cờ tự do (Sandbox Mode):** Tích vào ô *"Chế độ Xếp cờ tự do"*, dùng **Chuột trái** click lên bàn cờ để đặt quân X, **Chuột phải** để đặt quân O (hoặc xóa ô). Sau khi xếp xong thế cờ, bỏ tích và bấm **AI Đi 1 Nước (Step)**.
 
-### 3.2. Cấu hình trong Mã nguồn (Nếu muốn chỉnh sâu hơn khi Vấn đáp)
+### 3.2. Cấu hình trong Mã nguồn
 - **Đổi kích thước bàn cờ hoặc số quân liên tiếp để thắng:** Mở tệp `core/board.py` (dòng 16-17: `BOARD_SIZE = 9`, `WIN_LENGTH = 5`).
 - **Đổi bảng trọng số mẫu hình và hệ số phòng thủ của MiniMax:** Mở tệp `core/evaluator.py` (dòng 19 `PATTERN_SCORES` và dòng 47 `DEFENSE_WEIGHT = 1.15`).
 - **Đổi quy ước phần thưởng Thắng / Hòa / Thua của MCTS:** Mở tệp `agents/mcts_agent.py` (dòng 94-96: `REWARD_WIN = 1.0`, `REWARD_DRAW = 0.5`, `REWARD_LOSS = 0.0`).
@@ -140,7 +144,6 @@ MaNguon/
 ├── experiments/
 │   ├── __init__.py
 │   ├── run_experiments.py                # Kịch bản tự động chạy thực nghiệm đối sánh (SEED = 2026)
-│   ├── plot_charts.py                    # Kịch bản xuất 05 biểu đồ PNG (300 DPI)
-│   └── build_report_and_slides.py        # Kịch bản tự động biên dịch Báo cáo PDF và Slide PDF/PPTX
+│   └── plot_charts.py                    # Kịch bản xuất 05 biểu đồ PNG (300 DPI)
 └── results/                              # Dữ liệu CSV, JSON và biểu đồ thực nghiệm
 ```

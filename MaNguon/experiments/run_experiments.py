@@ -395,4 +395,10 @@ def run_all_experiments() -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if callable(reconfigure):
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     run_all_experiments()

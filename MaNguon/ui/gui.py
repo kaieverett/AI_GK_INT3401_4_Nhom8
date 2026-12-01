@@ -1,10 +1,9 @@
 """
 File: ui/gui.py
-Mô tả: Giao diện đồ họa (GUI) sử dụng thư viện chuẩn Tkinter của Python.
-       Hỗ trợ đầy đủ yêu cầu Demo & Vấn đáp trực tiếp (Mục IV.3 & VI):
+Mô tả: Giao diện đồ họa (GUI) sử dụng thư viện chuẩn Tkinter của Python:
        - Chế độ Người vs Máy, Máy vs Máy, Người vs Người.
-       - Thay đổi trực tiếp tham số độ sâu d, hằng số khám phá c, số lượt mô phỏng iterations.
-       - Chế độ "Xếp thế cờ tùy chỉnh" & "Tải thế cờ mẫu" để giảng viên kiểm tra tình huống bất kỳ.
+       - Thay đổi trực tiếp tham số độ sâu d, hằng số c, số lượt mô phỏng iterations.
+       - Chế độ xếp thế cờ tùy chỉnh và tải thế cờ mẫu để kiểm tra tình huống bất kỳ.
        - Hiển thị thống kê trực tiếp và nhật ký suy luận từng nước đi.
 """
 
@@ -289,7 +288,7 @@ class CaroGUI:
             return
         r, c = cell
 
-        # Nếu đang ở chế độ Xếp thế cờ tự do (Sandbox Mode cho giảng viên)
+        # Nếu đang ở chế độ Xếp thế cờ tự do (Sandbox Mode)
         if self.edit_mode.get():
             self.board.grid[r][c] = PLAYER_X if self.board.grid[r][c] != PLAYER_X else EMPTY
             if (r, c) not in self.board.move_history and self.board.grid[r][c] != EMPTY:
@@ -370,7 +369,7 @@ class CaroGUI:
             self._trigger_ai_if_needed()
 
     def step_ai_once(self) -> None:
-        """Ép AI đi ngay 1 nước cho trạng thái bàn cờ hiện tại (phục vụ giảng viên kiểm tra)."""
+        """Cho AI tính và đi ngay 1 nước ở trạng thái bàn cờ hiện tại."""
         if self.board.is_game_over():
             messagebox.showinfo("Thông báo", "Ván cờ đã kết thúc. Hãy bấm Ván mới hoặc Hoàn tác.")
             return

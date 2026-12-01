@@ -1,21 +1,20 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Temporary / build artifacts
-*.tmp
-*.tmp.html
-.DS_Store
-
-# Virtual environments
 .venv/
 venv/
-ENV/
+env/
 
-# Local IDE & linter configs (OS-specific)
+# IDE & Editors
 .vscode/
+.idea/
 pyrefly.toml
 
-# Internal team training & study guides (keep private/local)
-TaiLieuNoiBo_Nhom8/
+# Office & OS temporary files
+.~lock.*#
+~$*.docx
+~$*.pptx
+.DS_Store
+Thumbs.db
+desktop.ini

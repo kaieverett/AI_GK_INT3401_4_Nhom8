@@ -7,7 +7,7 @@ Mô tả: Hàm đánh giá trạng thái bàn cờ (Heuristic Evaluation Functio
 from typing import List, Tuple
 from .board import Board, EMPTY, DIRECTIONS
 
-# [GHI CHÚ THIẾT KẾ]: Bảng trọng số điểm của các mẫu hình chuỗi quân (Length, Open_Ends)
+# Bảng trọng số điểm theo mẫu hình chuỗi quân (length, open_ends)
 # Giải thích:
 # - Chuỗi 5 quân (bất kể bị chặn hay không) = 100,000 điểm (Thắng tuyệt đối theo luật đề bài).
 # - Chuỗi 4 mở 2 đầu (Live Four) = 10,000 điểm (Chắc chắn thắng ở lượt sau vì đối phương không thể chặn cả 2 đầu).
@@ -41,11 +41,7 @@ class Evaluator:
     và hàm chấm điểm ưu tiên cho từng nước đi ứng viên.
     """
 
-    # [GHI CHÚ THIẾT KẾ]: Hệ số phòng thủ (DEFENSE_WEIGHT = 1.15)
-    # Tại sao điểm của đối thủ lại nhân với 1.15?
-    # Trả lời: Nếu cả mình và đối thủ đều có chuỗi 4 mở 1 đầu (hoặc chuỗi 3 mở 2 đầu) nhưng đang là lượt đối thủ
-    # vừa tạo đe dọa, việc nhân hệ số 1.15 giúp AI ưu tiên chặn các mối đe dọa sát sườn của đối phương,
-    # tránh việc mải tấn công chuỗi ngắn mà để đối phương tạo đủ 5 quân trước.
+    # Hệ số phòng thủ: đánh trọng số đe dọa của đối phương cao hơn để ưu tiên chặn kịp thời
     DEFENSE_WEIGHT = 1.15
 
     @classmethod

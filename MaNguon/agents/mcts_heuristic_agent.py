@@ -13,22 +13,11 @@ from .mcts_agent import MCTSAgent
 
 class MCTSHeuristicAgent(MCTSAgent):
     """
-    Tác nhân MCTS nâng cao sử dụng Heuristic Rollout (Bài 2 - Hướng A).
-
-    [GHI CHÚ THIẾT KẾ - BÀI 2 KHUYẾN KHÍCH (+1.0 ĐIỂM)]:
-    1. Tại sao Rollout ngẫu nhiên của MCTS cơ sở lại yếu trên cờ Caro 9x9?
-       - Trên bàn cờ 9x9 (81 ô), nếu hai bên đánh ngẫu nhiên hoàn toàn, các quân cờ bị rải rác
-         khắp bàn cờ và bỏ qua các nước thắng trực tiếp (chuỗi 4 mở) hoặc không chặn chuỗi 4
-         của đối phương. Điều này làm kết quả mô phỏng bị nhiễu nặng (High Variance / Tactical Blindness).
-    2. Cơ chế Heuristic Rollout (Epsilon-Greedy Tactical Rollout) cải tiến như thế nào?
-       - Cải tiến 1 (Tập trung không gian): Chỉ chọn các nước đi ứng viên trong bán kính lân cận
-         xung quanh các quân cờ đã đánh thay vì đánh bừa ra góc bàn cờ.
-       - Cải tiến 2 (Phát hiện chuỗi chiến thuật): Chấm điểm nhanh `Evaluator.score_move_quick`
-         cho tập ứng viên. Nếu phát hiện nước đi tạo 5 quân (thắng ngay) hoặc chặn chuỗi 4 của đối phương,
-         bắt buộc thực hiện ngay lập tức.
-       - Cải tiến 3 (Epsilon-Greedy Rollout, epsilon = 0.80): Với xác suất 80% chọn nước đi tạo/chặn
-         chuỗi tốt nhất, 20% chọn ngẫu nhiên trong nhóm ứng viên hàng đầu để vẫn giữ được tính ngẫu nhiên
-         thống kê đặc trưng của Monte Carlo.
+    Tác nhân MCTS cải tiến sử dụng Heuristic Rollout (chính sách Epsilon-Greedy).
+    - Lọc và ưu tiên mở rộng tối đa 12 nước ứng viên có điểm cục bộ cao nhất.
+    - Trong pha mô phỏng, ưu tiên đánh ngay nước tạo 5 quân hoặc chặn chuỗi 4 (>= 1500 điểm),
+      ngược lại chọn nước điểm cao nhất với xác suất epsilon và ngẫu nhiên với (1 - epsilon).
+    - Giới hạn độ sâu rollout (max_rollout_depth) và lượng giá nếu chưa kết thúc.
     """
 
     def __init__(
