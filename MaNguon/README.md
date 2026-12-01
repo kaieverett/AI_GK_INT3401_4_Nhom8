@@ -69,10 +69,10 @@ python main.py --cli
 Ngay tại khung điều khiển bên phải của cửa sổ GUI, có thể thay đổi trực tiếp mà không cần khởi động lại chương trình:
 1. **Chọn thuật toán cho Quân X (Đi trước) và Quân O (Đi sau):**
    - `Người chơi (Human)`
-   - `MiniMax + Alpha-Beta (Bài 1.2)`
+   - `MiniMax + Alpha-Beta`
    - `MiniMax thuần - Không cắt tỉa` *(dùng để đối sánh số nút duyệt và thời gian với bản có cắt tỉa)*
-   - `MCTS + UCT - Random Rollout (Bài 1.3)`
-   - `MCTS + Heuristic Rollout (Bài 2 Mở rộng)`
+   - `MCTS + UCT (Random Rollout)`
+   - `MCTS + Heuristic Rollout`
    - `Random Agent (Ngẫu nhiên)`
 2. **Thay đổi các siêu tham số (Hyperparameters):**
    - **Độ sâu MiniMax (`d`):** Chỉnh trực tiếp tại ô Spinbox (`d = 1, 2, 3, 4`, mặc định `d = 2`).

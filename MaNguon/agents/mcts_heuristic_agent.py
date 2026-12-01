@@ -1,8 +1,6 @@
 """
 File: agents/mcts_heuristic_agent.py
-Mô tả: Cài đặt Bài 2 - Phần mở rộng, khuyến khích (Hướng A):
-       "Thay rollout ngẫu nhiên bằng rollout có heuristic (ưu tiên tạo/chặn chuỗi quân)
-        và đánh giá mức cải thiện so với rollout cơ sở."
+Mô tả: Mở rộng MCTS bằng Heuristic Rollout (ưu tiên tạo/chặn chuỗi quân liên tiếp).
 """
 
 from typing import List, Optional, Tuple

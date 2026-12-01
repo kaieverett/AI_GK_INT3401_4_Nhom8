@@ -1,11 +1,7 @@
 """
 File: agents/mcts_agent.py
-Mô tả: Cài đặt thuật toán Monte Carlo Tree Search (MCTS) kết hợp công thức UCT (Bài 1.3).
-       Tách biệt rõ ràng 4 giai đoạn:
-       1. Selection (Lựa chọn)
-       2. Expansion (Mở rộng)
-       3. Simulation / Rollout (Mô phỏng ngẫu nhiên)
-       4. Backpropagation (Lan truyền ngược)
+Mô tả: Cài đặt Monte Carlo Tree Search (MCTS) kết hợp công thức UCT
+       gồm 4 giai đoạn: Selection, Expansion, Simulation và Backpropagation.
 """
 
 import math
@@ -68,19 +64,9 @@ class MCTSNode:
 
 class MCTSAgent(BaseAgent):
     """
-    Tác nhân Monte Carlo Tree Search kết hợp UCT (Bài 1.3).
-
-    Quy ước phần thưởng (Reward Convention - Bài 1.3c):
-    - Thắng (Winner == player_just_moved): +1.0
-    - Hòa   (Winner == 0)                : +0.5
-    - Thua  (Winner == -player_just_moved): +0.0
-
-    Quy tắc chọn nước đi cuối cùng (Bài 1.3d):
-    - Mặc định chọn nút con có số lượt thăm `N` lớn nhất (`selection_policy="max_visits"` - Robust Child).
-    - Lý giải tại sao chọn theo `N` lớn nhất thay vì `W/N` lớn nhất:
-      Một nhánh có thể đạt tỷ lệ `W/N = 1/1 = 100%` chỉ vì may mắn thắng 1 lần mô phỏng ngẫu nhiên ở những lượt cuối
-      (nhiễu phương sai lớn do mẫu quá nhỏ). Ngược lại, nút có `N` lớn nhất là nút đã được công thức UCT kiểm chứng
-      và quay lại thăm nhiều lần nhất, đảm bảo cả tỷ lệ thắng cao lẫn độ tin cậy thống kê (Robustness).
+    Tác nhân Monte Carlo Tree Search kết hợp UCT.
+    - Phần thưởng: Thắng = 1.0, Hòa = 0.5, Thua = 0.0 (theo góc nhìn player_just_moved).
+    - Mặc định chọn nước đi cuối theo số lượt thăm lớn nhất (max_visits) để tránh nhiễu mẫu nhỏ.
     """
 
     REWARD_WIN = 1.0
@@ -164,7 +150,7 @@ class MCTSAgent(BaseAgent):
             # GIAI ĐOẠN 4: BACKPROPAGATION (Lan truyền ngược)
             self._backpropagate(node, winner)
 
-        # Chọn nước đi cuối cùng sau khi kết thúc các iteration (Bài 1.3d)
+        # Chọn nước đi cuối cùng sau khi kết thúc các lượt mô phỏng
         if self.selection_policy == "max_win_rate":
             best_child = max(
                 root.children,
@@ -197,9 +183,7 @@ class MCTSAgent(BaseAgent):
         self.last_stats = stats
         return chosen_move[0], chosen_move[1], stats
 
-    # =========================================================================
-    # BỐN GIAI ĐOẠN CỐT LÕI CỦA MCTS (Bài 1.3a)
-    # =========================================================================
+    # Bốn giai đoạn cốt lõi của MCTS
 
     def _select(self, node: MCTSNode, sim_board: Board) -> MCTSNode:
         """

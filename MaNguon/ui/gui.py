@@ -21,10 +21,10 @@ MONO_FONT = "Consolas" if IS_WINDOWS else "DejaVu Sans Mono"
 
 AGENT_OPTIONS = [
     "Người chơi (Human)",
-    "MiniMax + Alpha-Beta (Bài 1.2)",
+    "MiniMax + Alpha-Beta",
     "MiniMax thuần - Không cắt tỉa",
-    "MCTS + UCT - Random Rollout (Bài 1.3)",
-    "MCTS + Heuristic Rollout (Bài 2 Mở rộng)",
+    "MCTS + UCT (Random Rollout)",
+    "MCTS + Heuristic Rollout",
     "Random Agent (Ngẫu nhiên)",
 ]
 

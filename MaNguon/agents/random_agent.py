@@ -1,6 +1,6 @@
 """
 File: agents/random_agent.py
-Mô tả: Tác nhân chọn nước đi hợp lệ ngẫu nhiên (Random Baseline) theo yêu cầu Bài 1.4a(i).
+Mô tả: Tác nhân chọn nước đi hợp lệ ngẫu nhiên làm mốc so sánh.
 """
 
 import random

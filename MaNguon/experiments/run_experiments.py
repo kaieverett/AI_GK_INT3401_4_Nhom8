@@ -1,13 +1,11 @@
 """
 File: experiments/run_experiments.py
-Mô tả: Tự động hóa toàn bộ quy trình thực nghiệm theo đúng yêu cầu Bài 1.2c, Bài 1.4 và Bài 2:
-       1. Thực nghiệm cắt tỉa Alpha-Beta vs MiniMax không cắt tỉa trên 4 trạng thái cờ mẫu (d=2, d=3).
-       2. Thực nghiệm đối sánh (Head-to-Head): Random, MiniMax+AlphaBeta, MCTS+UCT, MCTS+Heuristic.
-       3. Thực nghiệm khảo sát tham số c thuộc {0.5, 1.0, 1.4, 2.0} với iteration = 300 cố định.
-       4. Thực nghiệm khảo sát số iteration thuộc {100, 300, 500} với c = 1.4 cố định.
-       5. Thực nghiệm Bài 2 Mở rộng (Hướng A): MCTS Heuristic Rollout vs MCTS Random Rollout.
-       Mỗi cấu hình chạy tối thiểu 20 ván (10 cặp ván hoán đổi người đi trước X/O) từ bộ
-       khai cuộc cân bằng cố định với hạt giống RANDOM_SEED = 2026 để đảm bảo tính tái lập 100%.
+Mô tả: Chạy tự động bộ thực nghiệm đối sánh với RANDOM_SEED = 2026:
+       1. Cắt tỉa Alpha-Beta vs MiniMax thuần trên 4 thế cờ mẫu (d=2, d=3).
+       2. Đối đầu trực tiếp giữa Random, MiniMax Alpha-Beta, MCTS và MCTS Heuristic.
+       3. Khảo sát tham số c trong {0.5, 1.0, 1.4, 2.0} (cố định 300 lượt).
+       4. Khảo sát số lượt mô phỏng trong {100, 300, 500} (cố định c = 1.4).
+       5. So sánh MCTS Heuristic Rollout với MCTS Random Rollout.
 """
 
 import csv
@@ -47,7 +45,7 @@ BALANCED_OPENINGS: List[List[Tuple[int, int]]] = [
 
 
 def get_system_info() -> Dict[str, str]:
-    """Thu thập thông tin cấu hình phần cứng & môi trường thực thi (Bài 1.4e)."""
+    """Thu thập thông tin môi trường chạy thực nghiệm."""
     cpu_model = platform.processor() or "x86_64 Processor"
     try:
         with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
@@ -198,10 +196,9 @@ def evaluate_matchup(
 
 def run_exp_alphabeta_pruning() -> List[Dict[str, Any]]:
     """
-    Thực nghiệm Bài 1.2c: Giải thích và chứng minh hiệu quả của cắt tỉa Alpha-Beta
-    so với MiniMax không cắt tỉa trên 4 trạng thái bàn cờ thử nghiệm ở độ sâu d=2 và d=3.
+    So sánh MiniMax có và không có cắt tỉa Alpha-Beta trên 4 thế cờ mẫu (d=2, d=3).
     """
-    print("\n[Thực nghiệm 1.2c] Đối sánh MiniMax KHÔNG cắt tỉa vs MiniMax CÓ cắt tỉa Alpha-Beta...")
+    print("\n[Thực nghiệm 1] Đối sánh MiniMax không cắt tỉa vs có cắt tỉa Alpha-Beta...")
     presets = ["khai_cuoc", "trung_cuoc", "chan_chuoi_4", "bay_doi_3_3"]
     rows: List[Dict[str, Any]] = []
 
@@ -263,11 +260,11 @@ def run_all_experiments() -> Dict[str, Any]:
     print(f"Cấu hình máy: {sys_info['cpu']} ({sys_info['cpu_cores']} cores) | RAM: {sys_info['ram']} | Seed: {RANDOM_SEED}")
     print("=" * 72)
 
-    # 1. Thực nghiệm cắt tỉa Alpha-Beta (Bài 1.2c)
+    # 1. Thực nghiệm cắt tỉa Alpha-Beta
     ab_rows = run_exp_alphabeta_pruning()
 
-    # 2. Thực nghiệm đối sánh các thuật toán (Bài 1.4a & Bài 2)
-    print("\n[Thực nghiệm 1.4a] Đối sánh giữa Random, MiniMax+AlphaBeta, MCTS+UCT và MCTS+Heuristic (20 ván/cặp)...")
+    # 2. Thực nghiệm đối đầu trực tiếp giữa các tác nhân
+    print("\n[Thực nghiệm 2] Đối sánh giữa Random, MiniMax+AlphaBeta, MCTS+UCT và MCTS+Heuristic (20 ván/cặp)...")
     head_to_head_rows = [
         evaluate_matchup(
             lambda s: MiniMaxAgent(depth=2, use_alpha_beta=True),
@@ -311,7 +308,7 @@ def run_all_experiments() -> Dict[str, Any]:
         writer.writeheader()
         writer.writerows(head_to_head_rows)
 
-    # 3. Thực nghiệm khảo sát tham số c thuộc {0.5, 1.0, 1.4, 2.0} (Bài 1.4b)
+    # 3. Khảo sát tham số c thuộc {0.5, 1.0, 1.4, 2.0}
     # Đối thủ cố định: MCTS chuẩn (c=1.0, iterations=150) để đo nhạy cảm của hệ số khám phá c
     print("\n[Thực nghiệm 1.4b] Khảo sát c thuộc {0.5, 1.0, 1.4, 2.0} với iteration = 300 cố định (20 ván/cấu hình)...")
     c_values = [0.5, 1.0, 1.4, 2.0]
@@ -334,7 +331,7 @@ def run_all_experiments() -> Dict[str, Any]:
         writer.writeheader()
         writer.writerows(c_rows)
 
-    # 4. Thực nghiệm khảo sát số iteration thuộc {100, 300, 500} với c = 1.4 cố định (Bài 1.4c)
+    # 4. Khảo sát số lượt mô phỏng thuộc {100, 300, 500} với c = 1.4 cố định
     print("\n[Thực nghiệm 1.4c] Khảo sát số iteration thuộc {100, 300, 500} với c = 1.4 cố định (20 ván/cấu hình)...")
     iter_values = [100, 300, 500]
     iter_rows: List[Dict[str, object]] = []
@@ -356,8 +353,8 @@ def run_all_experiments() -> Dict[str, Any]:
         writer.writeheader()
         writer.writerows(iter_rows)
 
-    # 5. Thực nghiệm Bài 2 Mở rộng (Hướng A): So sánh Heuristic Rollout vs Random Rollout theo số iteration
-    print("\n[Thực nghiệm Bài 2 - Hướng A] Đối sánh MCTS Heuristic Rollout vs Random Rollout ở iter={100, 300, 500}...")
+    # 5. So sánh MCTS Heuristic Rollout với MCTS Random Rollout theo số lượt mô phỏng
+    print("\n[Thực nghiệm 5] Đối sánh MCTS Heuristic Rollout vs Random Rollout ở iter={100, 300, 500}...")
     bai2_rows: List[Dict[str, object]] = []
     for it_val in [100, 300, 500]:
         res = evaluate_matchup(

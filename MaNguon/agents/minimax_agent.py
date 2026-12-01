@@ -1,8 +1,7 @@
 """
 File: agents/minimax_agent.py
-Mô tả: Cài đặt thuật toán MiniMax kết hợp cắt tỉa Alpha-Beta (Bài 1.2).
-       Hỗ trợ bật/tắt cắt tỉa Alpha-Beta để thực nghiệm đối sánh trực tiếp với MiniMax thuần,
-       tùy chỉnh độ sâu tìm kiếm d >= 2, giới hạn nước đi ứng viên và ghi nhật ký chi tiết.
+Mô tả: Cài đặt MiniMax kết hợp cắt tỉa Alpha-Beta, hỗ trợ bật/tắt cắt tỉa,
+       tùy chỉnh độ sâu tìm kiếm, lọc nước đi ứng viên và ghi thống kê.
 """
 
 import math
@@ -37,7 +36,7 @@ class MiniMaxAgent(BaseAgent):
         self.max_candidates = max_candidates
         self.use_move_ordering = use_move_ordering
 
-        # Biến thống kê phục vụ ghi nhật ký (Bài 1.2c)
+        # Thống kê số nút duyệt và số nhánh bị cắt tỉa
         self.nodes_visited: int = 0
         self.pruned_branches: int = 0
         self.maximizing_player: int = 1

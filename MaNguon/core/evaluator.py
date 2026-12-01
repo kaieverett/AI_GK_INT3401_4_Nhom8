@@ -120,10 +120,8 @@ class Evaluator:
     @classmethod
     def score_move_quick(cls, board: Board, row: int, col: int, player: int) -> int:
         """
-        Đánh giá nhanh mức độ quan trọng của một ô trống (row, col) trong thời gian O(1).
-        Hàm này phục vụ 2 mục đích quan trọng:
-        1. Sắp xếp thứ tự nước đi (Move Ordering) trong Alpha-Beta để cắt tỉa nhánh sớm nhất.
-        2. Định hướng mô phỏng thông minh (Heuristic Rollout) trong Bài 2 Mở rộng.
+        Đánh giá nhanh mức độ quan trọng của một ô trống (row, col),
+        dùng cho Move Ordering trong Alpha-Beta và Heuristic Rollout trong MCTS.
         """
         size = board.size
         grid = board.grid

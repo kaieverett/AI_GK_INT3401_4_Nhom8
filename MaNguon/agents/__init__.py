@@ -1,9 +1,9 @@
 """
-Module agents: Chứa cài đặt các tác nhân AI chơi cờ Caro 9x9:
-- RandomAgent: Chọn nước đi hợp lệ ngẫu nhiên (Baseline).
-- MiniMaxAgent: Thuật toán MiniMax kết hợp cắt tỉa Alpha-Beta.
-- MCTSAgent: Thuật toán Monte Carlo Tree Search kết hợp công thức UCT (Random Rollout).
-- MCTSHeuristicAgent: Bài 2 Mở rộng (Hướng A) - MCTS với Rollout có Heuristic.
+Module agents: Cài đặt các tác nhân AI chơi cờ Caro 9x9:
+- RandomAgent: Chọn nước đi hợp lệ ngẫu nhiên.
+- MiniMaxAgent: MiniMax kết hợp cắt tỉa Alpha-Beta.
+- MCTSAgent: Monte Carlo Tree Search kết hợp UCT (Random Rollout).
+- MCTSHeuristicAgent: MCTS mở rộng sử dụng Heuristic Rollout.
 """
 
 from .base_agent import BaseAgent

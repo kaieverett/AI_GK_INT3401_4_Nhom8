@@ -15,10 +15,10 @@ from agents import BaseAgent, RandomAgent, MiniMaxAgent, MCTSAgent, MCTSHeuristi
 def create_agent_interactive(role_label: str) -> BaseAgent:
     """Menu chọn và cấu hình tham số cho tác nhân AI trên dòng lệnh."""
     print(f"\n--- Cấu hình tác nhân cho {role_label} ---")
-    print("  1. MiniMax + Cắt tỉa Alpha-Beta (Bài 1.2)")
-    print("  2. MiniMax thuần KHÔNG cắt tỉa (Để đối sánh hiệu quả cắt tỉa)")
-    print("  3. MCTS + UCT cơ sở - Random Rollout (Bài 1.3)")
-    print("  4. MCTS + UCT cải tiến - Heuristic Rollout (Bài 2 Mở rộng)")
+    print("  1. MiniMax + Cắt tỉa Alpha-Beta")
+    print("  2. MiniMax thuần - Không cắt tỉa")
+    print("  3. MCTS + UCT cơ bản (Random Rollout)")
+    print("  4. MCTS + Heuristic Rollout")
     print("  5. Random Agent (Chọn nước ngẫu nhiên)")
     choice = input("Chọn loại AI [mặc định = 1]: ").strip() or "1"
 
@@ -44,7 +44,7 @@ def create_agent_interactive(role_label: str) -> BaseAgent:
 
 
 def format_stats_log(player: int, stats: dict) -> str:
-    """Định dạng chuỗi nhật ký (log) theo đúng yêu cầu Bài 1.2c và 1.3d."""
+    """Định dạng dòng thống kê sau mỗi nước đi của AI."""
     p_name = Board.player_name(player)
     move = stats.get("move", (-1, -1))
     time_s = stats.get("time_sec", 0.0)

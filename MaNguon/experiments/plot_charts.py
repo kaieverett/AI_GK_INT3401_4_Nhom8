@@ -66,9 +66,7 @@ def generate_all_charts() -> None:
     plt.rcParams["font.sans-serif"] = ["Lato", "Segoe UI", "DejaVu Sans", "Liberation Sans", "Arial"]
     plt.rcParams["axes.unicode_minus"] = False
 
-    # -------------------------------------------------------------------------
     # 1. Đối sánh trực tiếp giữa các thuật toán
-    # -------------------------------------------------------------------------
     h2h = data["head_to_head"]
     labels = [
         "MiniMax (d=2)\nvs Random",
@@ -116,9 +114,7 @@ def generate_all_charts() -> None:
 
     save_fig(fig, "chart1_head_to_head.png")
 
-    # -------------------------------------------------------------------------
     # 2. Khảo sát tham số UCT c trong {0.5, 1.0, 1.4, 2.0}
-    # -------------------------------------------------------------------------
     c_data = data["c_sensitivity"]
     c_vals = [str(row["c"]) for row in c_data]
     c_win = [row["win_rate_pct"] for row in c_data]
@@ -156,9 +152,7 @@ def generate_all_charts() -> None:
 
     save_fig(fig, "chart2_c_sensitivity.png")
 
-    # -------------------------------------------------------------------------
     # 3. Khảo sát số lượt mô phỏng {100, 300, 500}
-    # -------------------------------------------------------------------------
     it_data = data["iter_sensitivity"]
     it_vals = [str(row["iterations"]) for row in it_data]
     it_win = [row["win_rate_pct"] for row in it_data]
@@ -204,9 +198,7 @@ def generate_all_charts() -> None:
 
     save_fig(fig, "chart3_iter_winrate_time.png")
 
-    # -------------------------------------------------------------------------
     # 4. Hiệu quả cắt tỉa Alpha-Beta so với MiniMax thuần (d = 3)
-    # -------------------------------------------------------------------------
     ab_data = [row for row in data["alphabeta_pruning"] if row["depth"] == 3]
     preset_labels = ["Khai cuộc", "Trung cuộc", "Chặn chuỗi 4", "Bẫy đôi 3-3"]
     nodes_pure = [row["nodes_pure"] for row in ab_data]
@@ -243,9 +235,7 @@ def generate_all_charts() -> None:
 
     save_fig(fig, "chart4_alphabeta_nodes_time.png")
 
-    # -------------------------------------------------------------------------
     # 5. So sánh MCTS Heuristic Rollout vs Random Rollout (tỷ lệ thắng + thời gian)
-    # -------------------------------------------------------------------------
     b2_data = data["bai2_heuristic_rollout"]
     b2_iters = [f"{row['iterations']} lượt" for row in b2_data]
     b2_time_heur = [row["avg_time_a_sec"] * 1000.0 for row in b2_data]
