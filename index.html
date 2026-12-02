@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Caro 9×9 AI Tree Visualizer — Nhóm 8 (INT3401 4)</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --navy-dark: #102440;
+    --terra: #C65D2E;
+    --teal: #0F766E;
+    --blue: #2563EB;
+    --purple: #7C3AED;
+    --amber: #D97706;
+    --red: #DC2626;
+    --bg: #F1F5F9;
+    --panel: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #1E293B;
+    --muted: #64748B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Top Header */
+  header {
+    height: 50px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+  }
+  .brand-badge {
+    background: var(--terra);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+  .agent-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .agent-tab {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: #E2E8F0;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .agent-tab:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .agent-tab.active {
+    background: #FFFFFF;
+    color: var(--navy);
+    border-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  /* Main Split Layout */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 392px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px 14px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 9x9 Board */
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #boardCanvas {
+    width: 342px;
+    height: 342px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #FFFBF0;
+    box-shadow: inset 0 0 0 1px #D6C7A9, 0 2px 6px rgba(15, 23, 42, 0.08);
+    display: block;
+  }
+  .turn-banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #EFF6FF;
+    color: var(--navy);
+    border: 1px solid #BFDBFE;
+  }
+  .turn-banner.win {
+    background: #ECFDF5;
+    color: #065F46;
+    border-color: #6EE7B7;
+  }
+  .turn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot-x { width: 10px; height: 10px; border-radius: 50%; background: var(--navy); display: inline-block; }
+  .dot-o { width: 10px; height: 10px; border-radius: 50%; background: var(--terra); display: inline-block; }
+
+  /* Form Controls */
+  .row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  select, input[type="number"] {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    background: #fff;
+    color: var(--text);
+  }
+  select { flex: 1; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #F1F5F9; border-color: #94A3B8; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
+  .btn-terra { background: var(--terra); color: #fff; border-color: var(--terra); }
+  .btn-terra:hover:not(:disabled) { background: #A84A21; }
+  .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-teal:hover:not(:disabled) { background: #0B5C55; }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover:not(:disabled) { background: #1D4ED8; }
+
+  .param-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+  }
+  .param-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .param-item label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text);
+  }
+  .param-item label span { color: var(--navy); font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--navy); }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Right Main Visualizer Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    background: #F8FAFC;
+  }
+  .toolbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 10;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stats-bar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    z-index: 9;
+  }
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-label { color: var(--muted); font-weight: 600; }
+  .stat-val { color: var(--navy); font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+  .phase-banner {
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #EFF6FF;
+    color: var(--navy);
+    border-bottom: 1px solid #DBEAFE;
+    z-index: 8;
+  }
+  .phase-banner.phase-select { background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; }
+  .phase-banner.phase-expand { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+  .phase-banner.phase-sim { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+  .phase-banner.phase-backprop { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+  .phase-banner.phase-prune { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+
+  .canvas-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  #treeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #treeCanvas:active { cursor: grabbing; }
+
+  /* Floating Legend (top-left of canvas) */
+  .legend {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    pointer-events: none;
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* Floating Zoom controls (bottom-left of canvas) */
+  .zoom-box {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    padding: 5px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Floating Node Inspector (bottom-right of canvas) */
+  .inspector {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 304px;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    font-size: 12px;
+  }
+  .inspector-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: var(--navy);
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 5px;
+    margin-bottom: 7px;
+  }
+  .inspector-body {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  #miniBoard {
+    width: 96px;
+    height: 96px;
+    border-radius: 5px;
+    background: #FFFBF0;
+    border: 1px solid #D6C7A9;
+    flex-shrink: 0;
+  }
+  .insp-rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11.5px;
+    min-width: 0;
+  }
+  .insp-kv { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+  .insp-k { color: var(--muted); }
+  .insp-v { font-weight: 700; color: var(--text); font-family: ui-monospace, Consolas, monospace; }
+
+  .hint-small {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>Caro 9×9 AI Visualizer</span>
+    <span class="brand-badge">Nhóm 8 · INT3401 4</span>
+  </div>
+  <div class="agent-tabs" id="agentTabs">
+    <button class="agent-tab active" data-agent="minimax">1. MiniMax + Alpha-Beta</button>
+    <button class="agent-tab" data-agent="mcts">2. MCTS + UCT (Gốc)</button>
+    <button class="agent-tab" data-agent="mcts_heuristic">3. MCTS Heuristic (Bài 2)</button>
+    <button class="agent-tab" data-agent="random">4. Random Agent</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="board-wrap">
+      <div class="turn-banner" id="turnBanner">
+        <span class="turn-pill"><span class="dot-x"></span> Lượt hiện tại: <strong>Quân X (1)</strong></span>
+        <span id="moveCountLabel">0 nước</span>
+      </div>
+      <canvas id="boardCanvas" width="342" height="342"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Thế cờ & Tương tác bàn cờ</span>
+        <label class="chk-row" style="text-transform:none;font-weight:600;">
+          <input type="checkbox" id="chkHeatmap" checked /> Heatmap
+        </label>
+      </div>
+      <div class="row">
+        <select id="presetSelect">
+          <option value="chan_chuoi_4">Thế mẫu 3: Chặn chuỗi 4 (O chặn (4,6))</option>
+          <option value="khai_cuoc">Thế mẫu 1: Khai cuộc (4 quân giữa)</option>
+          <option value="trung_cuoc">Thế mẫu 2: Trung cuộc (10 quân)</option>
+          <option value="bay_doi_3_3">Thế mẫu 4: Bẫy đôi 3-3 (Fork)</option>
+          <option value="empty">Bàn cờ trống (9×9)</option>
+        </select>
+        <button class="btn btn-primary" id="btnLoadPreset">Nạp</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnUndo" style="flex:1;">↩ Hoàn tác</button>
+        <button class="btn" id="btnReset" style="flex:1;">↻ Ván mới</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:4px;">
+        <label class="chk-row">
+          <input type="checkbox" id="chkSandbox" /> Xếp cờ tự do (Trái: X · Phải: O)
+        </label>
+        <label class="chk-row">
+          <input type="checkbox" id="chkAutoReply" /> Đấu với AI
+        </label>
+      </div>
+    </div>
+
+    <!-- Dynamic Agent Params Card -->
+    <div class="card" id="paramsCard">
+      <div class="card-title">
+        <span id="paramsTitle">Tham số MiniMax + Alpha-Beta</span>
+      </div>
+      <div id="paramsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Ghi chú thuật toán</span></div>
+      <p class="hint-small" id="algoNote"></p>
+    </div>
+  </aside>
+
+  <!-- RIGHT VISUALIZER STAGE -->
+  <section class="stage">
+    <div class="toolbar">
+      <div class="toolbar-group" id="playbackControls"></div>
+      <div class="toolbar-group">
+        <label class="chk-row" style="font-size:12px;">
+          Tốc độ
+          <input type="range" id="speedSlider" min="30" max="600" value="180" style="width:76px;" />
+        </label>
+        <button class="btn btn-teal" id="btnCommitMove" disabled>✓ Đánh nước tốt nhất lên bàn</button>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="phase-banner" id="phaseBanner">
+      <span id="phaseText">Sẵn sàng: Bấm "Chạy từng bước" hoặc "Chạy toàn bộ" để trực quan hóa cây quyết định.</span>
+      <span id="phaseStepCounter" style="font-family:ui-monospace,Consolas,monospace;font-size:11.5px;"></span>
+    </div>
+
+    <div class="canvas-area">
+      <canvas id="treeCanvas"></canvas>
+
+      <div class="legend" id="treeLegend"></div>
+
+      <div class="zoom-box">
+        <button class="btn" id="btnZoomIn" title="Phóng to">+</button>
+        <button class="btn" id="btnZoomOut" title="Thu nhỏ">−</button>
+        <button class="btn" id="btnFitView" title="Căn giữa cây">Căn giữa</button>
+        <label class="chk-row" style="padding:0 6px;font-size:11.5px;">
+          <input type="checkbox" id="chkCompactTree" checked /> Gọn cây (Top nhánh)
+        </label>
+        <label class="chk-row" style="padding:0 6px;font-size:11.5px;">
+          <input type="checkbox" id="chkPruneVisual" checked /> Hiện nhánh cắt
+        </label>
+      </div>
+
+      <div class="inspector" id="inspectorBox">
+        <div class="inspector-head">
+          <span id="inspTitle">Trạng thái nút gốc (Root)</span>
+          <span id="inspTag" style="font-size:10.5px;padding:1px 6px;border-radius:4px;background:#E2E8F0;color:#1E293B;">ROOT</span>
+        </div>
+        <div class="inspector-body">
+          <canvas id="miniBoard" width="96" height="96"></canvas>
+          <div class="insp-rows" id="inspRows"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================================
+ * 1. CORE GAME ENGINE — 100% faithful port of core/board.py & core/evaluator.py
+ * ============================================================================ */
+const EMPTY = 0, PLAYER_X = 1, PLAYER_O = -1;
+const BOARD_SIZE = 9, WIN_LENGTH = 5;
+const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+const PATTERN_SCORES = {
+  "5,2": 100000, "5,1": 100000, "5,0": 100000,
+  "4,2": 10000,  "4,1": 1500,   "4,0": 0,
+  "3,2": 1200,   "3,1": 150,    "3,0": 0,
+  "2,2": 80,     "2,1": 15,     "2,0": 0,
+  "1,2": 5,      "1,1": 1,      "1,0": 0
+};
+
+const PRESETS = {
+  empty: [],
+  khai_cuoc: [[4,4],[4,5],[3,4],[3,3]],
+  trung_cuoc: [[4,4],[4,5],[3,4],[2,4],[5,4],[6,4],[3,5],[3,3],[4,3],[5,5]],
+  chan_chuoi_4: [[4,2],[4,1],[4,3],[2,2],[4,4],[2,3],[4,5]],
+  bay_doi_3_3: [[4,4],[3,4],[4,5],[3,5],[5,3],[2,6],[3,3],[6,2],[5,5],[3,6]]
+};
+
+class Board {
+  constructor() {
+    this.size = BOARD_SIZE;
+    this.winLength = WIN_LENGTH;
+    this.reset();
+  }
+  reset() {
+    this.grid = Array.from({ length: this.size }, () => Array(this.size).fill(EMPTY));
+    this.currentPlayer = PLAYER_X;
+    this.moveHistory = [];
+    this.winner = null;
+    this.winningLine = [];
+  }
+  clone() {
+    const b = new Board();
+    b.grid = this.grid.map(row => row.slice());
+    b.currentPlayer = this.currentPlayer;
+    b.moveHistory = this.moveHistory.map(m => [m[0], m[1]]);
+    b.winner = this.winner;
+    b.winningLine = this.winningLine.map(m => [m[0], m[1]]);
+    return b;
+  }
+  isValidMove(r, c) {
+    return r >= 0 && r < this.size && c >= 0 && c < this.size && this.grid[r][c] === EMPTY;
+  }
+  makeMove(r, c, player = null) {
+    if (!this.isValidMove(r, c) || this.winner !== null) return false;
+    const p = player !== null ? player : this.currentPlayer;
+    this.grid[r][c] = p;
+    this.moveHistory.push([r, c]);
+    if (this._checkWinAt(r, c, p)) {
+      this.winner = p;
+    } else if (this.moveHistory.length === this.size * this.size) {
+      this.winner = 0;
+    }
+    this.currentPlayer = -p;
+    return true;
+  }
+  undoMove() {
+    if (!this.moveHistory.length) return null;
+    const [r, c] = this.moveHistory.pop();
+    const lastP = this.grid[r][c];
+    this.grid[r][c] = EMPTY;
+    this.currentPlayer = lastP;
+    this.winner = null;
+    this.winningLine = [];
+    return [r, c];
+  }
+  _checkWinAt(row, col, player) {
+    for (const [dr, dc] of DIRECTIONS) {
+      const line = [[row, col]];
+      let r = row + dr, c = col + dc;
+      while (r >= 0 && r < this.size && c >= 0 && c < this.size && this.grid[r][c] === player) {
+        line.push([r, c]); r += dr; c += dc;
+      }
+      r = row - dr; c = col - dc;
+      while (r >= 0 && r < this.size && c >= 0 && c < this.size && this.grid[r][c] === player) {
+        line.unshift([r, c]); r -= dr; c -= dc;
+      }
+      if (line.length >= this.winLength) {
+        this.winningLine = line;
+        return true;
+      }
+    }
+    return false;
+  }
+  checkFullBoardWinner() {
+    this.winner = null;
+    this.winningLine = [];
+    let occupied = 0;
+    for (let r = 0; r < this.size; r++) {
+      for (let c = 0; c < this.size; c++) {
+        const p = this.grid[r][c];
+        if (p !== EMPTY) {
+          occupied++;
+          if (this._checkWinAt(r, c, p)) {
+            this.winner = p;
+            return p;
+          }
+        }
+      }
+    }
+    if (occupied === this.size * this.size) {
+      this.winner = 0;
+      return 0;
+    }
+    return null;
+  }
+  isGameOver() { return this.winner !== null; }
+  getLegalMoves() {
+    const res = [];
+    for (let r = 0; r < this.size; r++)
+      for (let c = 0; c < this.size; c++)
+        if (this.grid[r][c] === EMPTY) res.push([r, c]);
+    return res;
+  }
+  getCandidateMoves(radius = 1) {
+    let hasStone = false;
+    const seen = new Set();
+    const res = [];
+    for (let r = 0; r < this.size; r++) {
+      for (let c = 0; c < this.size; c++) {
+        if (this.grid[r][c] !== EMPTY) {
+          hasStone = true;
+          for (let dr = -radius; dr <= radius; dr++) {
+            for (let dc = -radius; dc <= radius; dc++) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size && this.grid[nr][nc] === EMPTY) {
+                const key = nr * 10 + nc;
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  res.push([nr, nc]);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (!hasStone) return [[4, 4]];
+    if (!res.length) return this.getLegalMoves();
+    const center = 4;
+    res.sort((a, b) => (Math.abs(a[0] - center) + Math.abs(a[1] - center)) - (Math.abs(b[0] - center) + Math.abs(b[1] - center)));
+    return res;
+  }
+}
+
+const Evaluator = {
+  evaluateBoard(board, maxPlayer, defenseWeight = 1.15) {
+    if (board.winner !== null) {
+      if (board.winner === maxPlayer) return 100000;
+      if (board.winner === -maxPlayer) return -100000;
+      return 0;
+    }
+    const my = this._evalPlayer(board, maxPlayer);
+    const opp = this._evalPlayer(board, -maxPlayer);
+    return my - defenseWeight * opp;
+  },
+  _evalPlayer(board, player) {
+    let total = 0;
+    const size = board.size, grid = board.grid, center = 4;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c] !== player) continue;
+        const dist = Math.max(Math.abs(r - center), Math.abs(c - center));
+        total += Math.max(0, 4 - dist);
+        for (const [dr, dc] of DIRECTIONS) {
+          const pr = r - dr, pc = c - dc;
+          if (pr >= 0 && pr < size && pc >= 0 && pc < size && grid[pr][pc] === player) continue;
+          let len = 0, cr = r, cc = c;
+          while (cr >= 0 && cr < size && cc >= 0 && cc < size && grid[cr][cc] === player) {
+            len++; cr += dr; cc += dc;
+          }
+          if (len >= board.winLength) return 100000;
+          let open = 0;
+          if (pr >= 0 && pr < size && pc >= 0 && pc < size && grid[pr][pc] === EMPTY) open++;
+          if (cr >= 0 && cr < size && cc >= 0 && cc < size && grid[cr][cc] === EMPTY) open++;
+          total += PATTERN_SCORES[`${len},${open}`] || 0;
+        }
+      }
+    }
+    return total;
+  },
+  pointPatternScore(grid, size, row, col, player) {
+    let score = 0;
+    for (const [dr, dc] of DIRECTIONS) {
+      let count = 1, open = 0;
+      let r = row + dr, c = col + dc;
+      while (r >= 0 && r < size && c >= 0 && c < size && grid[r][c] === player) { count++; r += dr; c += dc; }
+      if (r >= 0 && r < size && c >= 0 && c < size && grid[r][c] === EMPTY) open++;
+      r = row - dr; c = col - dc;
+      while (r >= 0 && r < size && c >= 0 && c < size && grid[r][c] === player) { count++; r -= dr; c -= dc; }
+      if (r >= 0 && r < size && c >= 0 && c < size && grid[r][c] === EMPTY) open++;
+      score += count >= 5 ? 100000 : (PATTERN_SCORES[`${count},${open}`] || 0);
+    }
+    return score;
+  },
+  scoreMoveQuick(board, r, c, player) {
+    const posBonus = Math.max(0, 4 - Math.max(Math.abs(r - 4), Math.abs(c - 4)));
+    const atk = this.pointPatternScore(board.grid, board.size, r, c, player);
+    const def = this.pointPatternScore(board.grid, board.size, r, c, -player);
+    if (atk >= 100000) return 1000000;
+    if (def >= 100000) return 500000;
+    return atk + Math.floor(def * 1.1) + posBonus;
+  },
+  orderMoves(board, moves, player, maxCandidates = 14) {
+    if (moves.length <= 1) return moves;
+    const scored = moves.map(m => ({ s: this.scoreMoveQuick(board, m[0], m[1], player), m }));
+    scored.sort((a, b) => b.s - a.s);
+    const sliced = maxCandidates && scored.length > maxCandidates ? scored.slice(0, maxCandidates) : scored;
+    return sliced.map(x => x.m);
+  }
+};
+
+function shuffleInPlace(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ============================================================================
+ * 2. STEP-BY-STEP VISUALIZER SESSIONS FOR ALL 4 AGENTS
+ * ============================================================================ */
+
+let nextNodeId = 1;
+
+/* --- 2A. MCTS & MCTS Heuristic Interactive Session (4-phase step-by-step!) --- */
+class MCTSSession {
+  constructor(board, isHeuristic, cfg) {
+    this.kind = isHeuristic ? "mcts_heuristic" : "mcts";
+    this.baseBoard = board.clone();
+    this.cfg = { ...cfg };
+    this.iterationsDone = 0;
+    this.totalNodes = 1;
+    this.elapsedMs = 0;
+    this.phase = "idle"; // idle | select | expand | simulate | backprop
+    this.activePath = [];
+    this.activeNode = null;
+    this.lastRollout = null; // { moves: [[r,c,p]...], winner, depth }
+    this.bestChild = null;
+
+    const rootMoves = this._getExpandableMoves(this.baseBoard);
+    this.root = {
+      id: nextNodeId++,
+      move: null,
+      parent: null,
+      playerJustMoved: -this.baseBoard.currentPlayer,
+      children: [],
+      wins: 0,
+      visits: 0,
+      untriedMoves: rootMoves,
+      depth: 0,
+      lastUct: null,
+      boardSnapshot: this.baseBoard.clone()
+    };
+    this.simBoard = null;
+    this.simWinner = null;
+  }
+
+  _getExpandableMoves(b) {
+    if (this.kind === "mcts_heuristic") {
+      const moves = b.getCandidateMoves(1);
+      const scored = moves.map(m => ({ s: Evaluator.scoreMoveQuick(b, m[0], m[1], b.currentPlayer), m }));
+      scored.sort((a, b2) => a.s - b2.s); // ascending so .pop() picks highest first!
+      const top = scored.length > 12 ? scored.slice(-12) : scored;
+      return top.map(x => x.m);
+    } else {
+      const moves = b.getCandidateMoves(this.cfg.radius);
+      return shuffleInPlace(moves.slice());
+    }
+  }
+
+  uctParts(node) {
+    if (node.visits === 0) return { exp: 0, expl: Infinity, total: Infinity };
+    const np = node.parent && node.parent.visits > 0 ? node.parent.visits : 1;
+    const exp = node.wins / node.visits;
+    const expl = this.cfg.c * Math.sqrt(Math.log(np) / node.visits);
+    return { exp, expl, total: exp + expl };
+  }
+
+  stepPhase() {
+    if (this.baseBoard.isGameOver()) return { done: true, msg: "Ván cờ đã kết thúc." };
+    const t0 = performance.now();
+    let msg = "";
+
+    if (this.phase === "idle" || this.phase === "backprop") {
+      // PHASE 1: SELECTION
+      this.simBoard = this.baseBoard.clone();
+      let node = this.root;
+      const path = [node];
+      while (!this.simBoard.isGameOver() && node.untriedMoves.length === 0 && node.children.length > 0) {
+        let best = node.children[0], bestScore = -Infinity;
+        for (const ch of node.children) {
+          const u = this.uctParts(ch).total;
+          ch.lastUct = u;
+          if (u > bestScore) { bestScore = u; best = ch; }
+        }
+        node = best;
+        if (node.move) this.simBoard.makeMove(node.move[0], node.move[1]);
+        path.push(node);
+      }
+      this.activeNode = node;
+      this.activePath = path;
+      this.lastRollout = null;
+      this.phase = "select";
+      msg = `[Vòng ${this.iterationsDone + 1} · Bước 1/4 SELECTION] Đi theo UCT lớn nhất qua ${path.length - 1} tầng tới nút ${node.move ? `(${node.move[0]},${node.move[1]})` : "Root"}.`;
+    } else if (this.phase === "select") {
+      // PHASE 2: EXPANSION
+      let node = this.activeNode;
+      if (!this.simBoard.isGameOver() && node.untriedMoves.length > 0) {
+        const move = node.untriedMoves.pop();
+        const mover = this.simBoard.currentPlayer;
+        this.simBoard.makeMove(move[0], move[1], mover);
+        const childUntried = this.simBoard.isGameOver() ? [] : this._getExpandableMoves(this.simBoard);
+        const child = {
+          id: nextNodeId++,
+          move,
+          parent: node,
+          playerJustMoved: mover,
+          children: [],
+          wins: 0,
+          visits: 0,
+          untriedMoves: childUntried,
+          depth: node.depth + 1,
+          lastUct: Infinity,
+          boardSnapshot: this.simBoard.clone()
+        };
+        node.children.push(child);
+        this.totalNodes++;
+        this.activeNode = child;
+        this.activePath.push(child);
+        msg = `[Vòng ${this.iterationsDone + 1} · Bước 2/4 EXPANSION] Mở rộng nút con mới ${mover === 1 ? "X" : "O"}(${move[0]},${move[1]}) từ untried_moves.pop().`;
+      } else {
+        msg = `[Vòng ${this.iterationsDone + 1} · Bước 2/4 EXPANSION] Nút đã kết thúc ván, không mở rộng thêm.`;
+      }
+      this.phase = "expand";
+    } else if (this.phase === "expand") {
+      // PHASE 3: SIMULATION / ROLLOUT
+      const simCopy = this.simBoard.clone();
+      const rolloutMoves = [];
+      let winner = 0;
+
+      if (simCopy.isGameOver()) {
+        winner = simCopy.winner ?? 0;
+      } else if (this.kind === "mcts_heuristic") {
+        let steps = 0;
+        const maxD = this.cfg.maxRolloutDepth;
+        while (!simCopy.isGameOver() && steps < maxD) {
+          const cands = simCopy.getCandidateMoves(1);
+          if (!cands.length) break;
+          let pool = cands;
+          if (cands.length > 8 && simCopy.moveHistory.length) {
+            const [lr, lc] = simCopy.moveHistory[simCopy.moveHistory.length - 1];
+            const urgent = cands.filter(([r, c]) => Math.abs(r - lr) <= 1 && Math.abs(c - lc) <= 1);
+            const others = cands.filter(([r, c]) => Math.abs(r - lr) > 1 || Math.abs(c - lc) > 1);
+            const k = Math.max(0, 8 - urgent.length);
+            shuffleInPlace(others);
+            pool = urgent.concat(others.slice(0, k));
+          }
+          const cp = simCopy.currentPlayer;
+          let bestM = pool[0], bestS = -1;
+          for (const [r, c] of pool) {
+            const sc = Evaluator.scoreMoveQuick(simCopy, r, c, cp);
+            if (sc > bestS) { bestS = sc; bestM = [r, c]; }
+          }
+          const chosen = (bestS >= 1500 || Math.random() < this.cfg.epsilon)
+            ? bestM
+            : pool[Math.floor(Math.random() * pool.length)];
+          simCopy.makeMove(chosen[0], chosen[1]);
+          rolloutMoves.push([chosen[0], chosen[1], cp]);
+          steps++;
+        }
+        if (simCopy.winner !== null) {
+          winner = simCopy.winner;
+        } else {
+          const evX = Evaluator.evaluateBoard(simCopy, 1);
+          winner = evX > 800 ? 1 : (evX < -800 ? -1 : 0);
+        }
+      } else {
+        const empty = shuffleInPlace(simCopy.getLegalMoves());
+        for (const [r, c] of empty) {
+          const cp = simCopy.currentPlayer;
+          simCopy.makeMove(r, c);
+          rolloutMoves.push([r, c, cp]);
+          if (simCopy.isGameOver()) break;
+        }
+        winner = simCopy.winner ?? 0;
+      }
+
+      this.simWinner = winner;
+      this.lastRollout = { moves: rolloutMoves, winner, steps: rolloutMoves.length };
+      this.phase = "simulate";
+      const wLabel = winner === 1 ? "X thắng" : (winner === -1 ? "O thắng" : "Hòa");
+      msg = `[Vòng ${this.iterationsDone + 1} · Bước 3/4 SIMULATION (${this.kind === "mcts_heuristic" ? "Heuristic ε=" + this.cfg.epsilon : "Random"})] Chạy ${rolloutMoves.length} nước mô phỏng → Kết quả: ${wLabel}.`;
+    } else if (this.phase === "simulate") {
+      // PHASE 4: BACKPROPAGATION
+      let curr = this.activeNode;
+      while (curr !== null) {
+        curr.visits += 1;
+        if (this.simWinner === 0) curr.wins += 0.5;
+        else if (this.simWinner === curr.playerJustMoved) curr.wins += 1.0;
+        curr = curr.parent;
+      }
+      this.iterationsDone += 1;
+      this._updateBestChild();
+      this.phase = "backprop";
+      const wLabel = this.simWinner === 1 ? "X" : (this.simWinner === -1 ? "O" : "Hòa");
+      msg = `[Vòng ${this.iterationsDone} · Bước 4/4 BACKPROPAGATION] Lan truyền ngược kết quả (${wLabel}) lên ${this.activePath.length} nút theo góc nhìn player_just_moved.`;
+    }
+
+    this.elapsedMs += performance.now() - t0;
+    return { done: false, msg };
+  }
+
+  runIterations(count) {
+    if (this.baseBoard.isGameOver()) return "Ván cờ đã kết thúc.";
+    const t0 = performance.now();
+    // Finish any in-progress partial iteration first
+    while (this.phase !== "idle" && this.phase !== "backprop") {
+      this.stepPhase();
+    }
+    for (let i = 0; i < count; i++) {
+      this.stepPhase(); // select
+      this.stepPhase(); // expand
+      this.stepPhase(); // simulate
+      this.stepPhase(); // backprop
+    }
+    this.elapsedMs += performance.now() - t0;
+    return `Đã chạy xong ${this.iterationsDone} vòng lặp (${this.totalNodes} nút). Nước tốt nhất: ${this.bestChild ? `(${this.bestChild.move[0]},${this.bestChild.move[1]})` : "-"}.`;
+  }
+
+  _updateBestChild() {
+    if (!this.root.children.length) { this.bestChild = null; return; }
+    if (this.cfg.policy === "max_win_rate") {
+      this.bestChild = this.root.children.reduce((a, b) => ((b.wins / (b.visits || 1)) > (a.wins / (a.visits || 1)) ? b : a));
+    } else {
+      this.bestChild = this.root.children.reduce((a, b) => {
+        if (b.visits !== a.visits) return b.visits > a.visits ? b : a;
+        return (b.wins / (b.visits || 1)) > (a.wins / (a.visits || 1)) ? b : a;
+      });
+    }
+  }
+
+  getBestMove() {
+    this._updateBestChild();
+    return this.bestChild ? this.bestChild.move : null;
+  }
+
+  getHeatmap() {
+    const map = {};
+    if (!this.root.children.length) return map;
+    const maxV = Math.max(1, ...this.root.children.map(c => c.visits));
+    for (const ch of this.root.children) {
+      const wr = ch.visits > 0 ? ch.wins / ch.visits : 0;
+      const ratio = ch.visits / maxV;
+      map[`${ch.move[0]},${ch.move[1]}`] = {
+        intensity: ratio,
+        label: `${ch.visits}`,
+        sub: `${Math.round(wr * 100)}%`,
+        best: this.bestChild && ch.id === this.bestChild.id
+      };
+    }
+    return map;
+  }
+}
+
+/* --- 2B. MiniMax + Alpha-Beta Step-by-Step Recorded Trace Session --- */
+class MiniMaxSession {
+  constructor(board, cfg) {
+    this.kind = "minimax";
+    this.baseBoard = board.clone();
+    this.cfg = { ...cfg };
+    this.maxPlayer = board.currentPlayer;
+    this.steps = []; // trace events for step-by-step replay
+    this.cursor = 0;
+    this.nodesVisited = 0;
+    this.prunedBranches = 0;
+    this.elapsedMs = 0;
+    this.bestMove = null;
+    this.bestScore = 0;
+
+    this._buildFullTrace();
+    this.visibleNodeIds = new Set([this.root.id]);
+    this.activeNode = this.root;
+    this.lastEvent = null;
+  }
+
+  _buildFullTrace() {
+    const t0 = performance.now();
+    const b = this.baseBoard.clone();
+    this.root = {
+      id: nextNodeId++,
+      move: null,
+      parent: null,
+      isMax: true,
+      playerJustMoved: -this.maxPlayer,
+      depth: 0,
+      remDepth: this.cfg.depth,
+      alpha: -Infinity,
+      beta: Infinity,
+      value: null,
+      pruned: false,
+      pruneReason: "",
+      children: [],
+      boardSnapshot: b.clone()
+    };
+
+    const self = this;
+    let visited = 0, pruned = 0;
+
+    function getOrderedCands(boardObj, player) {
+      let cands = boardObj.getCandidateMoves(1);
+      if (self.cfg.useMoveOrdering) {
+        cands = Evaluator.orderMoves(boardObj, cands, player, self.cfg.maxCandidates);
+      } else if (cands.length > self.cfg.maxCandidates) {
+        cands = cands.slice(0, self.cfg.maxCandidates);
+      }
+      return cands;
+    }
+
+    function dfs(node, boardObj, remDepth, alpha, beta, isMax) {
+      visited++;
+      node.alpha = alpha;
+      node.beta = beta;
+      self.steps.push({ type: "enter", node, alpha, beta, visited, pruned, msg: `Duyệt nút ${isMax ? "MAX" : "MIN"} ${node.move ? `(${node.move[0]},${node.move[1]})` : "Root"} [α=${fmtNum(alpha)}, β=${fmtNum(beta)}]` });
+
+      if (boardObj.isGameOver()) {
+        let sc = 0;
+        if (boardObj.winner === self.maxPlayer) sc = 100000 + remDepth * 100;
+        else if (boardObj.winner === -self.maxPlayer) sc = -100000 - remDepth * 100;
+        node.value = sc;
+        self.steps.push({ type: "eval", node, value: sc, alpha, beta, visited, pruned, msg: `Trạng thái kết thúc tại (${node.move[0]},${node.move[1]}) → điểm = ${fmtNum(sc)}` });
+        return sc;
+      }
+      if (remDepth <= 0) {
+        const sc = Math.round(Evaluator.evaluateBoard(boardObj, self.maxPlayer, self.cfg.defenseWeight) * 10) / 10;
+        node.value = sc;
+        self.steps.push({ type: "eval", node, value: sc, alpha, beta, visited, pruned, msg: `Tầng lá d=0 tại (${node.move[0]},${node.move[1]}) → Heuristic = ${fmtNum(sc)}` });
+        return sc;
+      }
+
+      const cands = getOrderedCands(boardObj, boardObj.currentPlayer);
+      let bestVal = isMax ? -Infinity : Infinity;
+      let bestChild = null;
+
+      for (let i = 0; i < cands.length; i++) {
+        const [r, c] = cands[i];
+        const mover = boardObj.currentPlayer;
+        boardObj.makeMove(r, c);
+        const child = {
+          id: nextNodeId++,
+          move: [r, c],
+          parent: node,
+          isMax: !isMax,
+          playerJustMoved: mover,
+          depth: node.depth + 1,
+          remDepth: remDepth - 1,
+          alpha,
+          beta,
+          value: null,
+          pruned: false,
+          pruneReason: "",
+          children: [],
+          boardSnapshot: boardObj.clone()
+        };
+        node.children.push(child);
+
+        const val = dfs(child, boardObj, remDepth - 1, alpha, beta, !isMax);
+        boardObj.undoMove();
+
+        if (isMax) {
+          if (val > bestVal) { bestVal = val; bestChild = child; }
+          if (self.cfg.useAlphaBeta) alpha = Math.max(alpha, val);
+        } else {
+          if (val < bestVal) { bestVal = val; bestChild = child; }
+          if (self.cfg.useAlphaBeta) beta = Math.min(beta, val);
+        }
+        node.value = bestVal;
+        node.alpha = alpha;
+        node.beta = beta;
+        self.steps.push({ type: "update", node, child, value: bestVal, alpha, beta, visited, pruned, msg: `Cập nhật ${isMax ? "MAX" : "MIN"} ${node.move ? `(${node.move[0]},${node.move[1]})` : "Root"} = ${fmtNum(bestVal)} [α=${fmtNum(alpha)}, β=${fmtNum(beta)}]` });
+
+        if (self.cfg.useAlphaBeta && beta <= alpha && i < cands.length - 1) {
+          pruned++;
+          // Create ghost pruned nodes for remaining siblings (up to 4 shown cleanly)
+          const skippedCount = cands.length - 1 - i;
+          const showMax = Math.min(skippedCount, 3);
+          const ghostNodes = [];
+          for (let j = i + 1; j <= i + showMax; j++) {
+            const [sr, sc2] = cands[j];
+            const ghost = {
+              id: nextNodeId++,
+              move: [sr, sc2],
+              parent: node,
+              isMax: !isMax,
+              playerJustMoved: mover,
+              depth: node.depth + 1,
+              remDepth: remDepth - 1,
+              alpha, beta, value: null,
+              pruned: true,
+              pruneReason: `Cắt tỉa ${isMax ? "Beta" : "Alpha"}: β(${fmtNum(beta)}) ≤ α(${fmtNum(alpha)})`,
+              children: [],
+              boardSnapshot: boardObj.clone()
+            };
+            node.children.push(ghost);
+            ghostNodes.push(ghost);
+          }
+          self.steps.push({
+            type: "prune",
+            node,
+            ghosts: ghostNodes,
+            skippedCount,
+            alpha, beta, visited, pruned,
+            msg: `✂ CẮT TỈA ${isMax ? "BETA" : "ALPHA"} tại ${node.move ? `(${node.move[0]},${node.move[1]})` : "Root"}: β(${fmtNum(beta)}) ≤ α(${fmtNum(alpha)}) → bỏ qua ${skippedCount} nhánh con!`
+          });
+          break;
+        }
+      }
+      if (node === self.root && bestChild) {
+        self.bestMove = bestChild.move;
+        self.bestScore = bestVal;
+        self.bestChild = bestChild;
+      }
+      return bestVal;
+    }
+
+    if (!b.isGameOver()) {
+      dfs(this.root, b, this.cfg.depth, -Infinity, Infinity, true);
+    }
+    this.totalVisited = visited;
+    this.totalPruned = pruned;
+    this.elapsedMs = performance.now() - t0;
+
+    // Reset live display values so step-by-step reveals them progressively
+    this._resetDisplayState();
+  }
+
+  _resetDisplayState() {
+    this.cursor = 0;
+    this.nodesVisited = 0;
+    this.prunedBranches = 0;
+    this.visibleNodeIds = new Set([this.root.id]);
+    this.liveValues = new Map();
+    this.liveBounds = new Map([[this.root.id, { a: -Infinity, b: Infinity }]]);
+    this.activeNode = this.root;
+    this.lastEvent = null;
+  }
+
+  stepOne() {
+    if (this.cursor >= this.steps.length) {
+      return { done: true, msg: `Hoàn tất duyệt ${this.totalVisited} nút (${this.totalPruned} lần cắt tỉa). Nước tốt nhất: ${this.bestMove ? `(${this.bestMove[0]},${this.bestMove[1]})` : "-"}.` };
+    }
+    const ev = this.steps[this.cursor++];
+    this.lastEvent = ev;
+    this.nodesVisited = ev.visited;
+    this.prunedBranches = ev.pruned;
+    this.visibleNodeIds.add(ev.node.id);
+    if (ev.child) this.visibleNodeIds.add(ev.child.id);
+    if (ev.ghosts) ev.ghosts.forEach(g => this.visibleNodeIds.add(g.id));
+    if (ev.value !== undefined) this.liveValues.set(ev.node.id, ev.value);
+    this.liveBounds.set(ev.node.id, { a: ev.alpha, b: ev.beta });
+    this.activeNode = ev.node;
+    return { done: this.cursor >= this.steps.length, msg: ev.msg, type: ev.type };
+  }
+
+  runAll() {
+    while (this.cursor < this.steps.length) this.stepOne();
+    return `Hoàn tất MiniMax (${this.cfg.useAlphaBeta ? "Alpha-Beta" : "Thuần"}, d=${this.cfg.depth}): duyệt ${this.totalVisited} nút, cắt ${this.totalPruned} nhánh, chọn ${this.bestMove ? `(${this.bestMove[0]},${this.bestMove[1]})` : "-"} (điểm ${fmtNum(this.bestScore)}).`;
+  }
+
+  getBestMove() {
+    return this.cursor >= this.steps.length ? this.bestMove : null;
+  }
+
+  getHeatmap() {
+    const map = {};
+    const evaluated = this.root.children.filter(c => !c.pruned && this.liveValues.has(c.id));
+    if (!evaluated.length) return map;
+    const vals = evaluated.map(c => this.liveValues.get(c.id));
+    const minV = Math.min(...vals), maxV = Math.max(...vals);
+    for (const ch of evaluated) {
+      const v = this.liveValues.get(ch.id);
+      const norm = maxV === minV ? 1 : (v - minV) / (maxV - minV);
+      map[`${ch.move[0]},${ch.move[1]}`] = {
+        intensity: 0.2 + 0.8 * norm,
+        label: fmtShort(v),
+        sub: "",
+        best: this.cursor >= this.steps.length && this.bestChild && ch.id === this.bestChild.id
+      };
+    }
+    return map;
+  }
+}
+
+/* --- 2C. Random Agent Visualization Session --- */
+class RandomSession {
+  constructor(board) {
+    this.kind = "random";
+    this.baseBoard = board.clone();
+    this.legal = board.getLegalMoves();
+    this.chosen = null;
+    this.elapsedMs = 0;
+    this.root = {
+      id: nextNodeId++,
+      move: null,
+      parent: null,
+      depth: 0,
+      children: [],
+      boardSnapshot: this.baseBoard.clone()
+    };
+    this.activeNode = this.root;
+  }
+  roll() {
+    if (!this.legal.length || this.baseBoard.isGameOver()) return "Không còn nước đi hợp lệ.";
+    const t0 = performance.now();
+    this.chosen = this.legal[Math.floor(Math.random() * this.legal.length)];
+    // Build sample children (chosen + up to 11 other legal moves for clean display)
+    const others = shuffleInPlace(this.legal.filter(m => m[0] !== this.chosen[0] || m[1] !== this.chosen[1])).slice(0, 11);
+    const displayMoves = [this.chosen, ...others];
+    shuffleInPlace(displayMoves);
+    this.root.children = displayMoves.map(m => {
+      const b2 = this.baseBoard.clone();
+      b2.makeMove(m[0], m[1]);
+      return {
+        id: nextNodeId++,
+        move: m,
+        parent: this.root,
+        depth: 1,
+        isChosen: m[0] === this.chosen[0] && m[1] === this.chosen[1],
+        prob: 100 / this.legal.length,
+        children: [],
+        boardSnapshot: b2
+      };
+    });
+    this.activeNode = this.root.children.find(c => c.isChosen) || this.root;
+    this.elapsedMs = performance.now() - t0;
+    return `Random Agent chọn ngẫu nhiên đồng đều (1/${this.legal.length} = ${(100 / this.legal.length).toFixed(2)}%) → Ô (${this.chosen[0]}, ${this.chosen[1]}).`;
+  }
+  getBestMove() { return this.chosen; }
+  getHeatmap() {
+    const map = {};
+    const p = this.legal.length ? (100 / this.legal.length).toFixed(1) + "%" : "";
+    for (const [r, c] of this.legal) {
+      const isB = this.chosen && this.chosen[0] === r && this.chosen[1] === c;
+      map[`${r},${c}`] = { intensity: isB ? 1.0 : 0.18, label: isB ? "CHỌN" : "", sub: "", best: isB };
+    }
+    return map;
+  }
+}
+
+function fmtNum(v) {
+  if (v === Infinity) return "+∞";
+  if (v === -Infinity) return "-∞";
+  if (v === null || v === undefined) return "?";
+  return Math.abs(v) >= 1000 ? v.toLocaleString("en-US") : String(Math.round(v * 10) / 10);
+}
+function fmtShort(v) {
+  if (Math.abs(v) >= 100000) return (v > 0 ? "+W" : "-L");
+  if (Math.abs(v) >= 1000) return (v / 1000).toFixed(1) + "k";
+  return String(Math.round(v));
+}
+
+/* ============================================================================
+ * 3. APPLICATION STATE & UI WIRING
+ * ============================================================================ */
+const state = {
+  board: new Board(),
+  agent: "minimax", // minimax | mcts | mcts_heuristic | random
+  session: null,
+  autoTimer: null,
+  hoveredNode: null,
+  selectedNode: null,
+  cam: { x: 0, y: 40, scale: 1 },
+  dragging: false,
+  dragStart: { x: 0, y: 0 },
+  layoutNodes: [],
+  cfg: {
+    minimax: { depth: 2, useAlphaBeta: true, useMoveOrdering: true, maxCandidates: 8, defenseWeight: 1.15 },
+    mcts: { c: 1.4, iterations: 300, radius: 2, policy: "max_visits" },
+    mcts_heuristic: { c: 1.4, iterations: 300, epsilon: 0.80, maxRolloutDepth: 24, policy: "max_visits" },
+    random: {}
+  }
+};
+
+const boardCanvas = document.getElementById("boardCanvas");
+const bCtx = boardCanvas.getContext("2d");
+const treeCanvas = document.getElementById("treeCanvas");
+const tCtx = treeCanvas.getContext("2d");
+const miniCanvas = document.getElementById("miniBoard");
+const mCtx = miniCanvas.getContext("2d");
+
+function stopAuto() {
+  if (state.autoTimer) {
+    clearInterval(state.autoTimer);
+    state.autoTimer = null;
+    const btn = document.getElementById("btnAuto");
+    if (btn) btn.textContent = "⏯ Tự chạy";
+  }
+}
+
+function loadPreset(name) {
+  stopAuto();
+  state.board.reset();
+  for (const [r, c] of (PRESETS[name] || [])) {
+    state.board.makeMove(r, c);
+  }
+  resetSession();
+}
+
+function resetSession() {
+  stopAuto();
+  nextNodeId = 1;
+  if (state.agent === "minimax") {
+    state.session = new MiniMaxSession(state.board, state.cfg.minimax);
+  } else if (state.agent === "mcts") {
+    state.session = new MCTSSession(state.board, false, state.cfg.mcts);
+  } else if (state.agent === "mcts_heuristic") {
+    state.session = new MCTSSession(state.board, true, state.cfg.mcts_heuristic);
+  } else {
+    state.session = new RandomSession(state.board);
+  }
+  state.selectedNode = state.session.root;
+  state.hoveredNode = null;
+  setPhaseBanner("Sẵn sàng: Bấm nút điều khiển phía trên để quan sát từng bước hoặc chạy toàn bộ cây.", "");
+  renderAll(true);
+}
+
+function setPhaseBanner(text, cls = "") {
+  const b = document.getElementById("phaseBanner");
+  b.className = "phase-banner" + (cls ? " " + cls : "");
+  document.getElementById("phaseText").textContent = text;
+  if (state.session instanceof MiniMaxSession) {
+    document.getElementById("phaseStepCounter").textContent = `Bước ${state.session.cursor} / ${state.session.steps.length}`;
+  } else if (state.session instanceof MCTSSession) {
+    document.getElementById("phaseStepCounter").textContent = `Vòng ${state.session.iterationsDone} / ${state.session.cfg.iterations}`;
+  } else {
+    document.getElementById("phaseStepCounter").textContent = "";
+  }
+}
+
+/* ============================================================================
+ * 4. DYNAMIC SIDEBAR PARAMS & PLAYBACK TOOLBAR
+ * ============================================================================ */
+function renderAgentUI() {
+  const titleEl = document.getElementById("paramsTitle");
+  const cont = document.getElementById("paramsContainer");
+  const noteEl = document.getElementById("algoNote");
+  const pb = document.getElementById("playbackControls");
+  const leg = document.getElementById("treeLegend");
+
+  if (state.agent === "minimax") {
+    const c = state.cfg.minimax;
+    titleEl.textContent = "Tham số MiniMax + Alpha-Beta";
+    cont.innerHTML = `
+      <div class="param-grid">
+        <div class="param-item">
+          <label>Độ sâu (d) <span id="vDepth">${c.depth}</span></label>
+          <input type="range" id="inDepth" min="1" max="3" step="1" value="${c.depth}" />
+        </div>
+        <div class="param-item">
+          <label>Tối đa ứng viên <span id="vMaxC">${c.maxCandidates}</span></label>
+          <input type="range" id="inMaxC" min="4" max="14" step="1" value="${c.maxCandidates}" />
+        </div>
+        <div class="param-item">
+          <label>Phòng thủ <span id="vDef">${c.defenseWeight.toFixed(2)}</span></label>
+          <input type="range" id="inDef" min="0.5" max="2.0" step="0.05" value="${c.defenseWeight}" />
+        </div>
+        <div class="param-item" style="justify-content:center;gap:6px;">
+          <label class="chk-row"><input type="checkbox" id="inAB" ${c.useAlphaBeta ? "checked" : ""}/> Bật Alpha-Beta</label>
+          <label class="chk-row"><input type="checkbox" id="inMO" ${c.useMoveOrdering ? "checked" : ""}/> Move Ordering</label>
+        </div>
+      </div>`;
+    noteEl.innerHTML = `<strong>Mẹo trực quan:</strong> Nạp thế <code>chan_chuoi_4</code>, đặt <code>d=2</code> hoặc <code>d=3</code>, tắt rồi bật <strong>Alpha-Beta</strong> để thấy ngay các nhánh bị <strong>gạch đỏ (✂ β ≤ α)</strong> mà nước chọn <code>(4,6)</code> vẫn giống hệt 100%!`;
+
+    pb.innerHTML = `
+      <button class="btn btn-primary" id="btnStep">▶ Bước tiếp</button>
+      <button class="btn btn-blue" id="btnStep10">⏭ +15 bước</button>
+      <button class="btn" id="btnAuto">⏯ Tự chạy</button>
+      <button class="btn btn-terra" id="btnRunAll">⚡ Chạy toàn bộ cây</button>
+      <button class="btn" id="btnResetTree">↺ Đặt lại cây</button>`;
+
+    leg.innerHTML = `
+      <span class="leg-item"><span class="leg-dot" style="background:#1B365D"></span>Nút MAX</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#C65D2E"></span>Nút MIN</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#0F766E"></span>Nhánh tối ưu</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#DC2626"></span>✂ Bị cắt tỉa (β ≤ α)</span>`;
+
+    document.getElementById("inDepth").oninput = e => { c.depth = +e.target.value; document.getElementById("vDepth").textContent = c.depth; resetSession(); };
+    document.getElementById("inMaxC").oninput = e => { c.maxCandidates = +e.target.value; document.getElementById("vMaxC").textContent = c.maxCandidates; resetSession(); };
+    document.getElementById("inDef").oninput = e => { c.defenseWeight = +e.target.value; document.getElementById("vDef").textContent = c.defenseWeight.toFixed(2); resetSession(); };
+    document.getElementById("inAB").onchange = e => { c.useAlphaBeta = e.target.checked; resetSession(); };
+    document.getElementById("inMO").onchange = e => { c.useMoveOrdering = e.target.checked; resetSession(); };
+
+    document.getElementById("btnStep").onclick = () => {
+      stopAuto();
+      const r = state.session.stepOne();
+      setPhaseBanner(r.msg, r.type === "prune" ? "phase-prune" : (r.type === "eval" ? "phase-expand" : "phase-select"));
+      state.selectedNode = state.session.activeNode;
+      renderAll(false);
+    };
+    document.getElementById("btnStep10").onclick = () => {
+      stopAuto();
+      let r;
+      for (let i = 0; i < 15; i++) { r = state.session.stepOne(); if (r.done) break; }
+      setPhaseBanner(r.msg, r.type === "prune" ? "phase-prune" : "phase-select");
+      state.selectedNode = state.session.activeNode;
+      renderAll(false);
+    };
+    document.getElementById("btnAuto").onclick = toggleAuto;
+    document.getElementById("btnRunAll").onclick = () => {
+      stopAuto();
+      const msg = state.session.runAll();
+      setPhaseBanner(msg, "phase-expand");
+      state.selectedNode = state.session.bestChild || state.session.root;
+      renderAll(true);
+    };
+    document.getElementById("btnResetTree").onclick = resetSession;
+
+  } else if (state.agent === "mcts" || state.agent === "mcts_heuristic") {
+    const isH = state.agent === "mcts_heuristic";
+    const c = state.cfg[state.agent];
+    titleEl.textContent = isH ? "Tham số MCTS Heuristic (Bài 2)" : "Tham số MCTS + UCT (Cơ sở)";
+    cont.innerHTML = `
+      <div class="param-grid">
+        <div class="param-item">
+          <label>Hằng số c <span id="vC">${c.c.toFixed(1)}</span></label>
+          <input type="range" id="inC" min="0.0" max="3.0" step="0.1" value="${c.c}" />
+        </div>
+        <div class="param-item">
+          <label>Số vòng (iter) <span id="vIter">${c.iterations}</span></label>
+          <input type="range" id="inIter" min="20" max="500" step="20" value="${c.iterations}" />
+        </div>
+        ${isH ? `
+        <div class="param-item">
+          <label>Epsilon (ε) <span id="vEps">${c.epsilon.toFixed(2)}</span></label>
+          <input type="range" id="inEps" min="0.0" max="1.0" step="0.05" value="${c.epsilon}" />
+        </div>
+        <div class="param-item">
+          <label>Rollout depth <span id="vRD">${c.maxRolloutDepth}</span></label>
+          <input type="range" id="inRD" min="8" max="32" step="2" value="${c.maxRolloutDepth}" />
+        </div>` : `
+        <div class="param-item">
+          <label>Bán kính lọc <span id="vRad">${c.radius}</span></label>
+          <input type="range" id="inRad" min="1" max="2" step="1" value="${c.radius}" />
+        </div>`}
+        <div class="param-item" style="grid-column:1/-1;">
+          <label>Quy tắc chọn nước cuối</label>
+          <select id="inPolicy">
+            <option value="max_visits" ${c.policy === "max_visits" ? "selected" : ""}>max_visits (Nhiều lượt thăm N nhất — Mặc định)</option>
+            <option value="max_win_rate" ${c.policy === "max_win_rate" ? "selected" : ""}>max_win_rate (Tỷ lệ thắng W/N lớn nhất)</option>
+          </select>
+        </div>
+      </div>`;
+    noteEl.innerHTML = isH
+      ? `<strong>Cải tiến Bài 2:</strong> Lọc top 12 nhánh (xếp tăng dần để <code>pop()</code> lấy tốt nhất trước). Trong Simulation (tối đa ${c.maxRolloutDepth} bước), đánh ngay nếu ≥ 1500 điểm, còn lại <strong>ε-greedy (${Math.round(c.epsilon*100)}%)</strong>.`
+      : `<strong>MCTS + UCT chuẩn:</strong> Bấm <strong>"1 Pha (Phase)"</strong> để xem từng giai đoạn: <em>Selection (Xanh) → Expansion (Lục) → Simulation (Vàng) → Backprop (Tím)</em>. Bấm vào nút bất kỳ để soi UCT!`;
+
+    pb.innerHTML = `
+      <button class="btn btn-primary" id="btnPhase">▶ 1 Pha (Phase)</button>
+      <button class="btn btn-blue" id="btnIter1">⏭ +1 Vòng</button>
+      <button class="btn" id="btnIter20">⏩ +20 Vòng</button>
+      <button class="btn" id="btnAuto">⏯ Tự chạy</button>
+      <button class="btn btn-terra" id="btnRunAll">⚡ Chạy đủ ${c.iterations} vòng</button>
+      <button class="btn" id="btnResetTree">↺ Đặt lại</button>`;
+
+    leg.innerHTML = `
+      <span class="leg-item"><span class="leg-dot" style="background:#2563EB"></span>1. Selection</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#0F766E"></span>2. Expansion / Tốt nhất</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#D97706"></span>3. Simulation</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#7C3AED"></span>4. Backprop</span>`;
+
+    document.getElementById("inC").oninput = e => { c.c = +e.target.value; document.getElementById("vC").textContent = c.c.toFixed(1); state.session.cfg.c = c.c; renderAll(false); };
+    document.getElementById("inIter").oninput = e => {
+      c.iterations = +e.target.value;
+      document.getElementById("vIter").textContent = c.iterations;
+      state.session.cfg.iterations = c.iterations;
+      document.getElementById("btnRunAll").textContent = `⚡ Chạy đủ ${c.iterations} vòng`;
+      setPhaseBanner(document.getElementById("phaseText").textContent);
+    };
+    if (isH) {
+      document.getElementById("inEps").oninput = e => { c.epsilon = +e.target.value; document.getElementById("vEps").textContent = c.epsilon.toFixed(2); state.session.cfg.epsilon = c.epsilon; };
+      document.getElementById("inRD").oninput = e => { c.maxRolloutDepth = +e.target.value; document.getElementById("vRD").textContent = c.maxRolloutDepth; state.session.cfg.maxRolloutDepth = c.maxRolloutDepth; };
+    } else {
+      document.getElementById("inRad").oninput = e => { c.radius = +e.target.value; document.getElementById("vRad").textContent = c.radius; resetSession(); };
+    }
+    document.getElementById("inPolicy").onchange = e => { c.policy = e.target.value; state.session.cfg.policy = c.policy; state.session._updateBestChild(); renderAll(false); };
+
+    const phaseCls = { select: "phase-select", expand: "phase-expand", simulate: "phase-sim", backprop: "phase-backprop" };
+    document.getElementById("btnPhase").onclick = () => {
+      stopAuto();
+      const r = state.session.stepPhase();
+      setPhaseBanner(r.msg, phaseCls[state.session.phase] || "");
+      state.selectedNode = state.session.activeNode || state.session.root;
+      renderAll(false);
+    };
+    document.getElementById("btnIter1").onclick = () => {
+      stopAuto();
+      const msg = state.session.runIterations(1);
+      setPhaseBanner(msg, "phase-backprop");
+      state.selectedNode = state.session.activeNode || state.session.root;
+      renderAll(false);
+    };
+    document.getElementById("btnIter20").onclick = () => {
+      stopAuto();
+      const msg = state.session.runIterations(20);
+      setPhaseBanner(msg, "phase-backprop");
+      state.selectedNode = state.session.bestChild || state.session.root;
+      renderAll(true);
+    };
+    document.getElementById("btnAuto").onclick = toggleAuto;
+    document.getElementById("btnRunAll").onclick = () => {
+      stopAuto();
+      const rem = Math.max(1, c.iterations - state.session.iterationsDone);
+      const msg = state.session.runIterations(rem);
+      setPhaseBanner(msg, "phase-expand");
+      state.selectedNode = state.session.bestChild || state.session.root;
+      renderAll(true);
+    };
+    document.getElementById("btnResetTree").onclick = resetSession;
+
+  } else {
+    titleEl.textContent = "Tham số Random Agent (Baseline)";
+    cont.innerHTML = `<p class="hint-small">Random Agent không có siêu tham số — chọn đều 1 trong <strong>${state.board.getLegalMoves().length}</strong> ô trống hợp lệ với xác suất <code>1 / K</code>.</p>`;
+    noteEl.innerHTML = `<strong>Mốc đối chuẩn (Baseline):</strong> Dùng để kiểm chứng cả MiniMax Alpha-Beta lẫn MCTS đều thắng tuyệt đối 20/20 ván trước đối thủ chọn ngẫu nhiên.`;
+    pb.innerHTML = `<button class="btn btn-terra" id="btnRoll">🎲 Chọn ngẫu nhiên 1 nước</button>`;
+    leg.innerHTML = `
+      <span class="leg-item"><span class="leg-dot" style="background:#1B365D"></span>Trạng thái gốc</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#0F766E"></span>Nước được bốc trúng</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#94A3B8"></span>Các ô hợp lệ khác (1/K)</span>`;
+
+    document.getElementById("btnRoll").onclick = () => {
+      const msg = state.session.roll();
+      setPhaseBanner(msg, "phase-expand");
+      state.selectedNode = state.session.activeNode;
+      renderAll(true);
+    };
+  }
+}
+
+function toggleAuto() {
+  if (state.autoTimer) { stopAuto(); return; }
+  const btn = document.getElementById("btnAuto");
+  if (btn) btn.textContent = "⏸ Dừng";
+  const delay = () => 630 - +document.getElementById("speedSlider").value;
+
+  const tick = () => {
+    if (!state.autoTimer) return;
+    if (state.session instanceof MiniMaxSession) {
+      const r = state.session.stepOne();
+      setPhaseBanner(r.msg, r.type === "prune" ? "phase-prune" : "phase-select");
+      state.selectedNode = state.session.activeNode;
+      renderAll(false);
+      if (r.done) { stopAuto(); return; }
+    } else if (state.session instanceof MCTSSession) {
+      if (state.session.iterationsDone >= state.session.cfg.iterations) {
+        stopAuto();
+        setPhaseBanner(`Hoàn tất ${state.session.iterationsDone} vòng! Nước chọn: (${state.session.bestChild?.move?.join(",") || "-"}).`, "phase-expand");
+        return;
+      }
+      const r = state.session.stepPhase();
+      const cls = { select: "phase-select", expand: "phase-expand", simulate: "phase-sim", backprop: "phase-backprop" }[state.session.phase] || "";
+      setPhaseBanner(r.msg, cls);
+      state.selectedNode = state.session.activeNode;
+      renderAll(false);
+    }
+    state.autoTimer = setTimeout(tick, delay());
+  };
+  state.autoTimer = setTimeout(tick, 40);
+}
+
+/* ============================================================================
+ * 5. RENDERING: 9×9 BOARD, MINI BOARD, STATS BAR, INSPECTOR & DECISION TREE
+ * ============================================================================ */
+function drawBoardOnCanvas(ctx, board, sizePx, opts = {}) {
+  const dpr = window.devicePixelRatio || 1;
+  if (ctx.canvas.width !== Math.round(sizePx * dpr)) {
+    ctx.canvas.width = Math.round(sizePx * dpr);
+    ctx.canvas.height = Math.round(sizePx * dpr);
+  }
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, sizePx, sizePx);
+
+  const pad = opts.mini ? 4 : 22;
+  const gridPx = sizePx - pad - (opts.mini ? 4 : 10);
+  const cell = gridPx / BOARD_SIZE;
+
+  // Board background
+  ctx.fillStyle = "#FFFBF0";
+  ctx.fillRect(pad, pad, gridPx, gridPx);
+
+  // Coordinate labels
+  if (!opts.mini) {
+    ctx.fillStyle = "#64748B";
+    ctx.font = "600 10.5px ui-monospace, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < BOARD_SIZE; i++) {
+      ctx.fillText(String(i), pad + (i + 0.5) * cell, 11);
+      ctx.fillText(String(i), 11, pad + (i + 0.5) * cell);
+    }
+  }
+
+  // Heatmap overlay
+  const heatmap = opts.heatmap || {};
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      const hm = heatmap[`${r},${c}`];
+      if (hm && board.grid[r][c] === EMPTY) {
+        const x = pad + c * cell, y = pad + r * cell;
+        ctx.fillStyle = hm.best
+          ? "rgba(15, 118, 110, 0.34)"
+          : `rgba(37, 99, 235, ${0.08 + 0.28 * hm.intensity})`;
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        if (!opts.mini && hm.label) {
+          ctx.fillStyle = hm.best ? "#065F46" : "#1E3A8A";
+          ctx.font = `700 ${hm.sub ? 9.5 : 10}px ui-monospace, Consolas, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(hm.label, x + cell / 2, y + cell / 2 - (hm.sub ? 5 : 0));
+          if (hm.sub) {
+            ctx.font = "600 8.5px ui-monospace, Consolas, monospace";
+            ctx.fillStyle = "#475569";
+            ctx.fillText(hm.sub, x + cell / 2, y + cell / 2 + 6);
+          }
+        }
+      }
+    }
+  }
+
+  // Rollout ghost moves preview (during MCTS Simulation phase!)
+  if (opts.rolloutMoves && !opts.mini) {
+    for (let i = 0; i < Math.min(opts.rolloutMoves.length, 16); i++) {
+      const [r, c, p] = opts.rolloutMoves[i];
+      if (board.grid[r][c] !== EMPTY) continue;
+      const x = pad + c * cell, y = pad + r * cell;
+      ctx.fillStyle = "rgba(217, 119, 6, 0.18)";
+      ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+      ctx.fillStyle = p === 1 ? "rgba(27,54,93,0.55)" : "rgba(198,93,46,0.55)";
+      ctx.font = "700 10px Arial";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(p === 1 ? "x" : "o", x + cell / 2, y + cell / 2);
+    }
+  }
+
+  // Winning line highlight
+  const winSet = new Set(board.winningLine.map(([r, c]) => `${r},${c}`));
+  for (const [r, c] of board.winningLine) {
+    ctx.fillStyle = "rgba(16, 185, 129, 0.28)";
+    ctx.fillRect(pad + c * cell + 1, pad + r * cell + 1, cell - 2, cell - 2);
+  }
+
+  // Grid lines
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = opts.mini ? 0.6 : 1;
+  for (let i = 0; i <= BOARD_SIZE; i++) {
+    ctx.beginPath();
+    ctx.moveTo(pad + i * cell, pad);
+    ctx.lineTo(pad + i * cell, pad + gridPx);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pad, pad + i * cell);
+    ctx.lineTo(pad + gridPx, pad + i * cell);
+    ctx.stroke();
+  }
+
+  // Highlight hovered/selected tree move
+  if (opts.highlightMove && !opts.mini) {
+    const [hr, hc] = opts.highlightMove;
+    ctx.save();
+    ctx.strokeStyle = "#2563EB";
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([4, 2]);
+    ctx.strokeRect(pad + hc * cell + 2, pad + hr * cell + 2, cell - 4, cell - 4);
+    ctx.restore();
+  }
+
+  // Last move highlight
+  const lastM = board.moveHistory.length ? board.moveHistory[board.moveHistory.length - 1] : null;
+  if (lastM && !opts.mini) {
+    ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+    ctx.fillRect(pad + lastM[1] * cell + 1, pad + lastM[0] * cell + 1, cell - 2, cell - 2);
+  }
+
+  // Draw X and O stones
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      const v = board.grid[r][c];
+      if (v === EMPTY) continue;
+      const cx = pad + (c + 0.5) * cell;
+      const cy = pad + (r + 0.5) * cell;
+      const rad = cell * 0.32;
+      if (v === PLAYER_X) {
+        ctx.strokeStyle = winSet.has(`${r},${c}`) ? "#047857" : "#1B365D";
+        ctx.lineWidth = opts.mini ? 1.5 : 2.8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - rad, cy - rad); ctx.lineTo(cx + rad, cy + rad);
+        ctx.moveTo(cx + rad, cy - rad); ctx.lineTo(cx - rad, cy + rad);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = winSet.has(`${r},${c}`) ? "#047857" : "#C65D2E";
+        ctx.lineWidth = opts.mini ? 1.5 : 2.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function renderTurnAndStats() {
+  const b = state.board;
+  const tb = document.getElementById("turnBanner");
+  document.getElementById("moveCountLabel").textContent = `${b.moveHistory.length} nước`;
+  if (b.isGameOver()) {
+    tb.className = "turn-banner win";
+    const wTxt = b.winner === 1 ? "Quân X THẮNG!" : (b.winner === -1 ? "Quân O THẮNG!" : "Ván cờ HÒA!");
+    tb.firstElementChild.innerHTML = `🏆 <strong>${wTxt}</strong>`;
+  } else {
+    tb.className = "turn-banner";
+    const isX = b.currentPlayer === 1;
+    tb.firstElementChild.innerHTML = `<span class="${isX ? "dot-x" : "dot-o"}"></span> Lượt hiện tại: <strong>${isX ? "Quân X (1)" : "Quân O (-1)"}</strong>`;
+  }
+
+  const s = state.session;
+  const sb = document.getElementById("statsBar");
+  const commitBtn = document.getElementById("btnCommitMove");
+  const bestM = s.getBestMove();
+  commitBtn.disabled = !bestM || b.isGameOver();
+
+  if (s instanceof MiniMaxSession) {
+    sb.innerHTML = `
+      <div class="stat-item"><span class="stat-label">Chế độ:</span><span class="stat-val">${s.cfg.useAlphaBeta ? "Alpha-Beta" : "MiniMax thuần"} (d=${s.cfg.depth})</span></div>
+      <div class="stat-item"><span class="stat-label">Nút duyệt:</span><span class="stat-val">${s.nodesVisited}</span></div>
+      <div class="stat-item"><span class="stat-label">Nhánh cắt tỉa:</span><span class="stat-val" style="color:#DC2626">${s.prunedBranches}</span></div>
+      <div class="stat-item"><span class="stat-label">Thời gian:</span><span class="stat-val">${s.elapsedMs.toFixed(2)} ms</span></div>
+      <div class="stat-item"><span class="stat-label">Nước tốt nhất:</span><span class="stat-val" style="color:#0F766E">${bestM ? `(${bestM[0]}, ${bestM[1]})` : "đang duyệt..."}</span></div>`;
+  } else if (s instanceof MCTSSession) {
+    const bc = s.bestChild;
+    const wr = bc && bc.visits ? ((bc.wins / bc.visits) * 100).toFixed(1) + "%" : "-";
+    sb.innerHTML = `
+      <div class="stat-item"><span class="stat-label">Vòng lặp:</span><span class="stat-val">${s.iterationsDone}</span></div>
+      <div class="stat-item"><span class="stat-label">Tổng nút cây:</span><span class="stat-val">${s.totalNodes}</span></div>
+      <div class="stat-item"><span class="stat-label">Nước chọn (${s.cfg.policy === "max_visits" ? "Max N" : "Max W/N"}):</span><span class="stat-val" style="color:#0F766E">${bc ? `(${bc.move[0]}, ${bc.move[1]})` : "-"}</span></div>
+      <div class="stat-item"><span class="stat-label">Lượt thăm N / W/N:</span><span class="stat-val">${bc ? `${bc.visits} / ${wr}` : "-"}</span></div>
+      <div class="stat-item"><span class="stat-label">Thời gian:</span><span class="stat-val">${s.elapsedMs.toFixed(1)} ms</span></div>`;
+  } else {
+    sb.innerHTML = `
+      <div class="stat-item"><span class="stat-label">Ô trống hợp lệ:</span><span class="stat-val">${s.legal.length}</span></div>
+      <div class="stat-item"><span class="stat-label">Xác suất mỗi ô:</span><span class="stat-val">${s.legal.length ? (100 / s.legal.length).toFixed(2) + "%" : "-"}</span></div>
+      <div class="stat-item"><span class="stat-label">Nước đã chọn:</span><span class="stat-val" style="color:#0F766E">${s.chosen ? `(${s.chosen[0]}, ${s.chosen[1]})` : "chưa quay"}</span></div>`;
+  }
+}
+
+function renderInspector() {
+  const node = state.hoveredNode || state.selectedNode || state.session.root;
+  const title = document.getElementById("inspTitle");
+  const tag = document.getElementById("inspTag");
+  const rows = document.getElementById("inspRows");
+  const s = state.session;
+
+  drawBoardOnCanvas(mCtx, node.boardSnapshot || state.board, 96, { mini: true });
+
+  if (s instanceof MCTSSession) {
+    title.textContent = node.move ? `Nút ${node.playerJustMoved === 1 ? "X" : "O"}(${node.move[0]}, ${node.move[1]})` : "Nút gốc (Root)";
+    tag.textContent = `TẦNG ${node.depth}`;
+    tag.style.background = "#DBEAFE"; tag.style.color = "#1E40AF";
+    const u = s.uctParts(node);
+    const wr = node.visits ? ((node.wins / node.visits) * 100).toFixed(1) + "%" : "—";
+    rows.innerHTML = `
+      <div class="insp-kv"><span class="insp-k">Người vừa đi:</span><span class="insp-v">${node.playerJustMoved === 1 ? "X (1)" : "O (-1)"}</span></div>
+      <div class="insp-kv"><span class="insp-k">W / N:</span><span class="insp-v">${node.wins.toFixed(1)} / ${node.visits} (${wr})</span></div>
+      <div class="insp-kv"><span class="insp-k">Khai thác (W/N):</span><span class="insp-v">${node.visits ? u.exp.toFixed(3) : "—"}</span></div>
+      <div class="insp-kv"><span class="insp-k">Khám phá (c√…):</span><span class="insp-v">${u.expl === Infinity ? "+∞" : u.expl.toFixed(3)}</span></div>
+      <div class="insp-kv"><span class="insp-k">Tổng UCT:</span><span class="insp-v" style="color:#0F766E">${u.total === Infinity ? "+∞" : u.total.toFixed(3)}</span></div>
+      <div class="insp-kv"><span class="insp-k">Chưa mở rộng:</span><span class="insp-v">${node.untriedMoves.length} nước</span></div>`;
+  } else if (s instanceof MiniMaxSession) {
+    title.textContent = node.move ? `Nước ${node.playerJustMoved === 1 ? "X" : "O"}(${node.move[0]}, ${node.move[1]})` : "Gốc MAX (Root)";
+    if (node.pruned) {
+      tag.textContent = "CẮT TỈA"; tag.style.background = "#FEE2E2"; tag.style.color = "#991B1B";
+    } else {
+      tag.textContent = node.isMax ? "MAX" : "MIN";
+      tag.style.background = node.isMax ? "#DBEAFE" : "#FFEDD5";
+      tag.style.color = node.isMax ? "#1E40AF" : "#9A3412";
+    }
+    const val = s.liveValues.has(node.id) ? fmtNum(s.liveValues.get(node.id)) : "—";
+    const bnd = s.liveBounds.get(node.id) || { a: node.alpha, b: node.beta };
+    rows.innerHTML = `
+      <div class="insp-kv"><span class="insp-k">Loại nút:</span><span class="insp-v">${node.pruned ? "Bị cắt bỏ" : (node.isMax ? "MAX (AI)" : "MIN (Đối thủ)")}</span></div>
+      <div class="insp-kv"><span class="insp-k">Độ sâu còn lại:</span><span class="insp-v">d = ${node.remDepth}</span></div>
+      <div class="insp-kv"><span class="insp-k">Giá trị nút:</span><span class="insp-v" style="color:#0F766E">${val}</span></div>
+      <div class="insp-kv"><span class="insp-k">Cận α / β:</span><span class="insp-v">${fmtNum(bnd.a)} / ${fmtNum(bnd.b)}</span></div>
+      ${node.pruned ? `<div style="color:#DC2626;font-weight:700;font-size:11px;margin-top:2px;">${node.pruneReason}</div>` : ""}`;
+  } else {
+    title.textContent = node.move ? `Ô (${node.move[0]}, ${node.move[1]})` : "Nút gốc (Root)";
+    tag.textContent = node.isChosen ? "ĐƯỢC CHỌN" : "NGẪU NHIÊN";
+    tag.style.background = node.isChosen ? "#D1FAE5" : "#E2E8F0";
+    tag.style.color = node.isChosen ? "#065F46" : "#334155";
+    rows.innerHTML = `
+      <div class="insp-kv"><span class="insp-k">Tổng ô trống:</span><span class="insp-v">${s.legal.length}</span></div>
+      <div class="insp-kv"><span class="insp-k">Xác suất bốc:</span><span class="insp-v">${s.legal.length ? (100 / s.legal.length).toFixed(2) + "%" : "—"}</span></div>
+      <div class="insp-kv"><span class="insp-k">Trạng thái:</span><span class="insp-v">${node.isChosen ? "Trúng chọn ✓" : "Đồng xác suất"}</span></div>`;
+  }
+}
+
+/* --- Tidy Tree Layout & 60FPS Retina Canvas Renderer --- */
+function computeTreeLayout() {
+  const s = state.session;
+  const showPruned = document.getElementById("chkPruneVisual").checked;
+  const compact = document.getElementById("chkCompactTree").checked;
+  const NODE_W = s instanceof MiniMaxSession ? 96 : 94;
+  const NODE_H = 48;
+  const GAP_X = 18;
+  const GAP_Y = 108;
+
+  function visibleChildren(n) {
+    if (s instanceof MiniMaxSession) {
+      let kids = n.children.filter(ch => s.visibleNodeIds.has(ch.id) && (showPruned || !ch.pruned));
+      if (compact && kids.length > 5) {
+        const keepIds = new Set();
+        if (s.activeNode) keepIds.add(s.activeNode.id);
+        if (s.bestChild) keepIds.add(s.bestChild.id);
+        // Keep first 3 evaluated + first 1 pruned so pruning is always crystal clear!
+        let evalCnt = 0, pruneCnt = 0;
+        for (const ch of kids) {
+          if (ch.pruned && pruneCnt < 1) { keepIds.add(ch.id); pruneCnt++; }
+          else if (!ch.pruned && evalCnt < (n.depth === 0 ? 5 : 3)) { keepIds.add(ch.id); evalCnt++; }
+        }
+        kids = kids.filter(ch => keepIds.has(ch.id));
+      }
+      return kids;
+    }
+    if (s instanceof MCTSSession) {
+      let kids = n.children;
+      const limit = n.depth === 0 ? 6 : 3;
+      if (compact && kids.length > limit) {
+        const activeIds = new Set(s.activePath.map(x => x.id));
+        const sorted = kids.slice().sort((a, b) => b.visits - a.visits);
+        const keep = new Set(sorted.slice(0, limit).map(x => x.id));
+        if (s.bestChild) keep.add(s.bestChild.id);
+        kids = kids.filter(ch => keep.has(ch.id) || activeIds.has(ch.id));
+      }
+      return kids;
+    }
+    return n.children;
+  }
+
+  let leafX = 0;
+  const placed = [];
+
+  function layout(node, depth) {
+    const kids = visibleChildren(node);
+    const hiddenCount = Math.max(0, node.children.filter(ch => !(s instanceof MiniMaxSession) || s.visibleNodeIds.has(ch.id)).length - kids.length);
+    const rec = { node, depth, x: 0, y: depth * (NODE_H + GAP_Y), w: NODE_W, h: NODE_H, hiddenCount, children: [] };
+    if (!kids.length) {
+      rec.x = leafX;
+      leafX += NODE_W + GAP_X;
+    } else {
+      for (const ch of kids) {
+        rec.children.push(layout(ch, depth + 1));
+      }
+      const first = rec.children[0].x;
+      const last = rec.children[rec.children.length - 1].x;
+      rec.x = (first + last) / 2;
+    }
+    placed.push(rec);
+    return rec;
+  }
+
+  const rootRec = layout(s.root, 0);
+  const shift = -rootRec.x;
+  for (const p of placed) p.x += shift;
+  state.layoutNodes = placed;
+  return rootRec;
+}
+
+function fitTreeToView() {
+  const rect = treeCanvas.parentElement.getBoundingClientRect();
+  if (!state.layoutNodes.length) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of state.layoutNodes) {
+    minX = Math.min(minX, p.x - p.w / 2);
+    maxX = Math.max(maxX, p.x + p.w / 2);
+    minY = Math.min(minY, p.y - p.h / 2);
+    maxY = Math.max(maxY, p.y + p.h / 2);
+  }
+  const treeW = Math.max(180, maxX - minX + 70);
+  const treeH = Math.max(180, maxY - minY + 130);
+  const fitScale = Math.min((rect.width - 40) / treeW, (rect.height - 110) / treeH);
+  const scale = Math.min(1.08, Math.max(0.58, fitScale));
+  state.cam.scale = scale;
+  state.cam.x = rect.width / 2 - ((minX + maxX) / 2) * scale;
+  state.cam.y = 86 - minY * scale;
+}
+
+function renderTreeCanvas() {
+  const rect = treeCanvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  treeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+  treeCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+
+  tCtx.save();
+  tCtx.scale(dpr, dpr);
+  tCtx.clearRect(0, 0, rect.width, rect.height);
+  tCtx.translate(state.cam.x, state.cam.y);
+  tCtx.scale(state.cam.scale, state.cam.scale);
+
+  const s = state.session;
+  const activeIds = new Set(s instanceof MCTSSession ? s.activePath.map(n => n.id) : (s.activeNode ? [s.activeNode.id] : []));
+  const bestChildId = s.bestChild ? s.bestChild.id : null;
+
+  // 1. Draw Bezier edges
+  for (const p of state.layoutNodes) {
+    for (const ch of p.children) {
+      const x1 = p.x, y1 = p.y + p.h / 2;
+      const x2 = ch.x, y2 = ch.y - ch.h / 2;
+      const midY = (y1 + y2) / 2;
+
+      tCtx.beginPath();
+      tCtx.moveTo(x1, y1);
+      tCtx.bezierCurveTo(x1, midY, x2, midY, x2, y2);
+
+      if (ch.node.pruned) {
+        tCtx.strokeStyle = "#EF4444";
+        tCtx.lineWidth = 1.6;
+        tCtx.setLineDash([5, 4]);
+      } else if (s instanceof MCTSSession && activeIds.has(p.node.id) && activeIds.has(ch.node.id)) {
+        tCtx.setLineDash([]);
+        tCtx.strokeStyle = s.phase === "backprop" ? "#7C3AED" : (s.phase === "expand" && ch.node === s.activeNode ? "#0F766E" : "#2563EB");
+        tCtx.lineWidth = 3.0;
+      } else if (ch.node.id === bestChildId || ch.node.isChosen) {
+        tCtx.setLineDash([]);
+        tCtx.strokeStyle = "#0F766E";
+        tCtx.lineWidth = 2.8;
+      } else {
+        tCtx.setLineDash([]);
+        tCtx.strokeStyle = "#94A3B8";
+        tCtx.lineWidth = 1.4;
+      }
+      tCtx.stroke();
+      tCtx.setLineDash([]);
+
+      // Red scissor cross on pruned edge
+      if (ch.node.pruned) {
+        const mx = (x1 + x2) / 2, my = midY;
+        tCtx.fillStyle = "#FEE2E2";
+        tCtx.beginPath(); tCtx.arc(mx, my, 9, 0, Math.PI * 2); tCtx.fill();
+        tCtx.strokeStyle = "#DC2626"; tCtx.lineWidth = 1.6;
+        tCtx.beginPath();
+        tCtx.moveTo(mx - 4, my - 4); tCtx.lineTo(mx + 4, my + 4);
+        tCtx.moveTo(mx + 4, my - 4); tCtx.lineTo(mx - 4, my + 4);
+        tCtx.stroke();
+      }
+    }
+  }
+
+  // 2. Draw Nodes
+  for (const p of state.layoutNodes) {
+    const n = p.node;
+    const x = p.x - p.w / 2, y = p.y - p.h / 2;
+    const isSel = state.selectedNode && state.selectedNode.id === n.id;
+    const isHov = state.hoveredNode && state.hoveredNode.id === n.id;
+    const isActive = activeIds.has(n.id);
+    const isBest = n.id === bestChildId || n.isChosen;
+
+    let fill = "#FFFFFF", stroke = "#94A3B8", textCol = "#1E293B", lineW = 1.4;
+    if (s instanceof MiniMaxSession) {
+      if (n.pruned) { fill = "#FEF2F2"; stroke = "#DC2626"; textCol = "#991B1B"; }
+      else if (n.depth === 0) { fill = "#1B365D"; stroke = "#1B365D"; textCol = "#FFFFFF"; }
+      else if (n.isMax) { fill = "#EFF6FF"; stroke = "#1B365D"; textCol = "#1B365D"; }
+      else { fill = "#FFF7ED"; stroke = "#C65D2E"; textCol = "#9A3412"; }
+    } else if (s instanceof MCTSSession) {
+      if (n.depth === 0) { fill = "#1B365D"; stroke = "#1B365D"; textCol = "#FFFFFF"; }
+      else if (isActive && n === s.activeNode) {
+        fill = s.phase === "expand" ? "#ECFDF5" : (s.phase === "simulate" ? "#FFFBEB" : (s.phase === "backprop" ? "#F5F3FF" : "#EFF6FF"));
+        stroke = s.phase === "expand" ? "#0F766E" : (s.phase === "simulate" ? "#D97706" : (s.phase === "backprop" ? "#7C3AED" : "#2563EB"));
+        lineW = 2.6;
+      } else if (isBest) { fill = "#ECFDF5"; stroke = "#0F766E"; lineW = 2.4; }
+    } else {
+      if (n.depth === 0) { fill = "#1B365D"; stroke = "#1B365D"; textCol = "#FFFFFF"; }
+      else if (n.isChosen) { fill = "#ECFDF5"; stroke = "#0F766E"; textCol = "#065F46"; lineW = 2.4; }
+    }
+
+    if (isBest && s instanceof MiniMaxSession) { stroke = "#0F766E"; lineW = 2.8; }
+    if (isSel || isHov) { lineW = 3.0; stroke = "#2563EB"; }
+
+    // Rounded rect with subtle shadow
+    tCtx.save();
+    tCtx.shadowColor = "rgba(15, 23, 42, 0.09)";
+    tCtx.shadowBlur = 5;
+    tCtx.shadowOffsetY = 2;
+    roundRect(tCtx, x, y, p.w, p.h, 8);
+    tCtx.fillStyle = fill;
+    tCtx.fill();
+    tCtx.restore();
+
+    roundRect(tCtx, x, y, p.w, p.h, 8);
+    tCtx.strokeStyle = stroke;
+    tCtx.lineWidth = lineW;
+    if (n.pruned) tCtx.setLineDash([4, 3]);
+    tCtx.stroke();
+    tCtx.setLineDash([]);
+
+    // Text inside node
+    tCtx.textAlign = "center";
+    tCtx.textBaseline = "middle";
+    const line1 = n.move ? `${n.playerJustMoved === 1 ? "X" : "O"}(${n.move[0]},${n.move[1]})` : (s instanceof MiniMaxSession ? "ROOT (MAX)" : "ROOT");
+    let line2 = "";
+    if (s instanceof MiniMaxSession) {
+      line2 = n.pruned ? "✂ CẮT TỈA" : (s.liveValues.has(n.id) ? `v = ${fmtShort(s.liveValues.get(n.id))}` : "…");
+    } else if (s instanceof MCTSSession) {
+      const wr = n.visits ? Math.round((n.wins / n.visits) * 100) + "%" : "—";
+      line2 = `${n.wins.toFixed(n.wins % 1 ? 1 : 0)}/${n.visits} (${wr})`;
+    } else {
+      line2 = n.depth === 0 ? `${s.legal.length} ô` : (n.isChosen ? "CHỌN ✓" : `${n.prob.toFixed(1)}%`);
+    }
+
+    tCtx.fillStyle = textCol;
+    tCtx.font = "700 11.5px Arial, sans-serif";
+    tCtx.fillText(line1, p.x, p.y - 8);
+    tCtx.font = "600 10.5px ui-monospace, Consolas, monospace";
+    tCtx.fillStyle = n.depth === 0 ? "#CBD5E1" : (n.pruned ? "#DC2626" : "#475569");
+    tCtx.fillText(line2, p.x, p.y + 9);
+
+    if (p.hiddenCount > 0) {
+      const bx = x + p.w - 4, by = y + p.h - 2;
+      tCtx.fillStyle = "#1B365D";
+      roundRect(tCtx, bx - 16, by - 8, 24, 15, 7);
+      tCtx.fill();
+      tCtx.fillStyle = "#FFFFFF";
+      tCtx.font = "700 9px ui-monospace, Consolas, monospace";
+      tCtx.fillText(`+${p.hiddenCount}`, bx - 4, by);
+    }
+  }
+
+  tCtx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function renderAll(refit = false) {
+  computeTreeLayout();
+  if (refit) fitTreeToView();
+  const hm = document.getElementById("chkHeatmap").checked ? state.session.getHeatmap() : {};
+  const hlNode = state.hoveredNode || state.selectedNode;
+  const rolloutMoves = (state.session instanceof MCTSSession && state.session.phase === "simulate" && state.session.lastRollout)
+    ? state.session.lastRollout.moves : null;
+
+  drawBoardOnCanvas(bCtx, state.board, 342, {
+    heatmap: hm,
+    highlightMove: hlNode && hlNode.move ? hlNode.move : null,
+    rolloutMoves
+  });
+  renderTurnAndStats();
+  renderTreeCanvas();
+  renderInspector();
+}
+
+/* ============================================================================
+ * 6. MOUSE INTERACTIONS (Board clicks, Tree Zoom/Pan & Node Hit-Testing)
+ * ============================================================================ */
+function boardCoordsFromEvent(e) {
+  const rect = boardCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (342 / rect.width);
+  const y = (e.clientY - rect.top) * (342 / rect.height);
+  const pad = 22, cell = (342 - 32) / BOARD_SIZE;
+  const c = Math.floor((x - pad) / cell);
+  const r = Math.floor((y - pad) / cell);
+  if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return null;
+  return [r, c];
+}
+
+boardCanvas.addEventListener("contextmenu", e => e.preventDefault());
+boardCanvas.addEventListener("mousedown", e => {
+  const pos = boardCoordsFromEvent(e);
+  if (!pos) return;
+  const [r, c] = pos;
+  const sandbox = document.getElementById("chkSandbox").checked;
+  if (sandbox) {
+    stopAuto();
+    const targetP = e.button === 2 ? PLAYER_O : PLAYER_X;
+    state.board.grid[r][c] = state.board.grid[r][c] === targetP ? EMPTY : targetP;
+    state.board.moveHistory = [];
+    for (let rr = 0; rr < 9; rr++)
+      for (let cc = 0; cc < 9; cc++)
+        if (state.board.grid[rr][cc] !== EMPTY) state.board.moveHistory.push([rr, cc]);
+    state.board.checkFullBoardWinner();
+    resetSession();
+    return;
+  }
+  if (e.button !== 0 || state.board.isGameOver()) return;
+  if (state.board.makeMove(r, c)) {
+    resetSession();
+    if (document.getElementById("chkAutoReply").checked && !state.board.isGameOver()) {
+      setTimeout(() => {
+        if (state.session instanceof MiniMaxSession) state.session.runAll();
+        else if (state.session instanceof MCTSSession) state.session.runIterations(state.session.cfg.iterations);
+        else state.session.roll();
+        const bm = state.session.getBestMove();
+        if (bm) { state.board.makeMove(bm[0], bm[1]); resetSession(); }
+      }, 60);
+    }
+  }
+});
+
+// Tree Canvas Pan / Zoom / Hover / Click
+function hitTestNode(clientX, clientY) {
+  const rect = treeCanvas.getBoundingClientRect();
+  const wx = (clientX - rect.left - state.cam.x) / state.cam.scale;
+  const wy = (clientY - rect.top - state.cam.y) / state.cam.scale;
+  for (let i = state.layoutNodes.length - 1; i >= 0; i--) {
+    const p = state.layoutNodes[i];
+    if (wx >= p.x - p.w / 2 && wx <= p.x + p.w / 2 && wy >= p.y - p.h / 2 && wy <= p.y + p.h / 2) {
+      return p.node;
+    }
+  }
+  return null;
+}
+
+treeCanvas.addEventListener("mousedown", e => {
+  const hit = hitTestNode(e.clientX, e.clientY);
+  if (hit) {
+    state.selectedNode = hit;
+    renderAll(false);
+    return;
+  }
+  state.dragging = true;
+  state.dragStart = { x: e.clientX - state.cam.x, y: e.clientY - state.cam.y };
+});
+window.addEventListener("mousemove", e => {
+  if (state.dragging) {
+    state.cam.x = e.clientX - state.dragStart.x;
+    state.cam.y = e.clientY - state.dragStart.y;
+    renderTreeCanvas();
+    return;
+  }
+  const rect = treeCanvas.getBoundingClientRect();
+  if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+    const hit = hitTestNode(e.clientX, e.clientY);
+    if (hit !== state.hoveredNode) {
+      state.hoveredNode = hit;
+      treeCanvas.style.cursor = hit ? "pointer" : "grab";
+      renderAll(false);
+    }
+  }
+});
+window.addEventListener("mouseup", () => { state.dragging = false; });
+treeCanvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = treeCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const newScale = Math.min(2.2, Math.max(0.22, state.cam.scale * factor));
+  state.cam.x = mx - (mx - state.cam.x) * (newScale / state.cam.scale);
+  state.cam.y = my - (my - state.cam.y) * (newScale / state.cam.scale);
+  state.cam.scale = newScale;
+  renderTreeCanvas();
+}, { passive: false });
+
+// Toolbar & Sidebar buttons
+document.getElementById("agentTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".agent-tab");
+  if (!btn) return;
+  document.querySelectorAll(".agent-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  state.agent = btn.dataset.agent;
+  resetSession();
+  renderAgentUI();
+  renderAll(true);
+});
+document.getElementById("btnLoadPreset").onclick = () => loadPreset(document.getElementById("presetSelect").value);
+document.getElementById("btnUndo").onclick = () => { state.board.undoMove(); resetSession(); };
+document.getElementById("btnReset").onclick = () => loadPreset("empty");
+document.getElementById("chkHeatmap").onchange = () => renderAll(false);
+document.getElementById("chkCompactTree").onchange = () => renderAll(true);
+document.getElementById("chkPruneVisual").onchange = () => renderAll(true);
+document.getElementById("btnZoomIn").onclick = () => { state.cam.scale = Math.min(2.2, state.cam.scale * 1.2); renderTreeCanvas(); };
+document.getElementById("btnZoomOut").onclick = () => { state.cam.scale = Math.max(0.22, state.cam.scale / 1.2); renderTreeCanvas(); };
+document.getElementById("btnFitView").onclick = () => { fitTreeToView(); renderTreeCanvas(); };
+document.getElementById("btnCommitMove").onclick = () => {
+  const bm = state.session.getBestMove();
+  if (bm && state.board.makeMove(bm[0], bm[1])) {
+    resetSession();
+    renderAgentUI();
+  }
+};
+window.addEventListener("resize", () => renderAll(false));
+
+// Initialize with 'chan_chuoi_4' (the iconic defense demo state!)
+loadPreset("chan_chuoi_4");
+renderAgentUI();
+renderAll(true);
+</script>
+</body>
+</html>
